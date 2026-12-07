@@ -1,0 +1,9 @@
+"id","label","family","calendar_bin_width","gamma_initial_mean","gamma_initial_sd","sigma_gamma_prior_scale","sigma_beta_prior_scale"
+"weekly_reference","Weekly reference","reference",7,-1,1,0.5,0.5
+"initial_zero","Initial log-HR mean 0","initial",7,0,1,0.5,0.5
+"ve_tighter","VE scale 0.25","ve",7,-1,1,0.25,0.5
+"ve_wider","VE scale 1","ve",7,-1,1,1,0.5
+"calendar_tighter","Calendar scale 0.25","calendar",7,-1,1,0.5,0.25
+"calendar_wider","Calendar scale 1","calendar",7,-1,1,0.5,1
+"daily_matched","Daily, matched increments","resolution",1,-1,1,0.5,0.188982236504614
+"daily_unscaled","Daily, unscaled prior","resolution",1,-1,1,0.5,0.5

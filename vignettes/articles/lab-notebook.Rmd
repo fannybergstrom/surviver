@@ -22,13 +22,14 @@ temporary folder).
 
 ## Status and open questions
 
-*Last updated 2026-11-26.*
+*Last updated 2026-12-07.*
 
 | Question | Status | Entry |
 |---|---|---|
-| Does `fit_ve()` recover a known VE(t)? | Yes, broadly; 92–93% of days inside the 90% CrI | [7](#e07) |
+| Does `fit_ve()` recover a known VE(t)? | Yes, broadly; standard seven-day-censored fits reproduced on 2026-12-07. Late waning bias remains | [7](#e07), [13](#e13) |
 | Why is the estimated curve about a week behind the truth? | Partly reporting time vs infection time (**deferred** to the planned delay extension). Much of the underestimate at days 7–29 is due to people infected before vaccination, which censoring fixes | [7](#e07), [12](#e12) |
-| Why is late (90+ day) VE underestimated in the waning scenario? | About half explained by calendar time leaking into time since vaccination. Remainder within noise | [8](#e08), [9](#e09) |
+| Why is late (90+ day) VE underestimated in the waning scenario? | A weekly transmission random walk reduces mean late error from −0.214 to −0.101 on the reference dataset. Residual error and generalisability need replicate simulations | [8](#e08), [9](#e09), [14](#e14) |
+| How sensitive is the calendar model to priors and daily versus weekly effects? | Tested eight settings on each dataset; time-band VE averages change modestly. Weekly reference retained as the primary candidate for replicated validation | [15](#e15) |
 | Do unreported (immune) infections in the risk set bias VE? | No detectable effect | [8](#e08) |
 | Does the FoI offset improve precision? | Not in this simulation once calendar time is adjusted for | [9](#e09) |
 | Does using HERMES's true contact structure instead of POLYMOD change VE(t)? | No. It describes who gets infected much better, but VE estimates and their precision are unchanged | [10](#e10) |
@@ -42,19 +43,21 @@ temporary folder).
 
 ### Next steps
 
-The standard analysis now censors people reported within 7 days of
-vaccination (entry 12).
+The standard analysis censors people reported within 7 days of vaccination
+(entry 12). A weekly calendar-transmission model is now implemented and
+compared with the constant-transmission model (entry 14). Prior and
+calendar-resolution checks are complete (entry 15); the weekly reference
+is the primary calendar candidate for repeated-simulation validation.
 
-1. Let transmission vary over calendar time in the Stan model (e.g. a random
-   walk on `log_beta` by day or week), keeping the FoI offset.
-2. Run 20–50 replicate HERMES simulations per scenario to measure bias and
+1. Run 20–50 replicate HERMES simulations per scenario to measure bias and
    interval coverage, rather than judging from one realisation. Include the
-   choice of censoring window.
-3. Simulate a scenario where vaccination is targeted (e.g. by age, oldest
+   choice of censoring window; use the MF-03 working specification and
+   retain initial-mean-zero and matched-daily sensitivity arms.
+2. Simulate a scenario where vaccination is targeted (e.g. by age, oldest
    first), so vaccinated and unvaccinated people face different exposure,
    and test whether the FoI then improves bias or precision.
-4. Revisit frailty once (1) and (2) are done.
-5. Extend the method to account for the delay between infection and
+3. Revisit frailty after replicated calendar-model validation.
+4. Extend the method to account for the delay between infection and
    reporting.
 
 See the [handover notes](handover.html) for how to do each of these.
@@ -75,6 +78,9 @@ See the [handover notes](handover.html) for how to do each of these.
 | 2026-11-25 | [10. FoI from the HERMES contact structure instead of POLYMOD](#e10) |
 | 2026-11-26 | [11. HERMES vaccinates infected and recovered people](#e11) |
 | 2026-11-26 | [12. Censoring people infected before vaccination](#e12) |
+| 2026-12-07 | [13. Reproduction of the current standard model fits (MF-01)](#e13) |
+| 2026-12-07 | [14. Weekly calendar-time transmission model and paired comparison (MF-02)](#e14) |
+| 2026-12-07 | [15. Prior sensitivity and daily versus weekly calendar effects (MF-03)](#e15) |
 
 ---
 
@@ -816,6 +822,492 @@ incubation and reporting-delay distributions, which in real data would come
 from the literature or surveillance. Revisit once the method handles delays
 (estimating time since vaccination at infection rather than at report), which
 should make the first week estimable again.
+
+---
+
+## 13. 2026-12-07 — Reproduction of the current standard model fits (MF-01) {#e13}
+
+**Question.** Can Fanny and Cathal reproduce the current standard analysis
+as a reference for subsequent model changes?
+
+**Data and method.** Used the packaged `ve_sim_waning` and
+`ve_sim_no_waning` datasets without regenerating them. Followed
+`data-raw/ve_fits.R`: full population; POLYMOD age-structured FoI;
+`theta = 0`; infectious duration 7 days; prevalence shifted 2 days before
+reporting; FoI lag 1 day; censor at vaccination anyone reported within
+7 days afterwards. Fitted the unchanged non-centred model with four
+chains, 1,000 warm-up and 1,000 sampling iterations per chain,
+`adapt_delta = 0.95`, maximum treedepth 10 and seed 42. VE comparisons
+exclude days 1–7.
+
+**Script.** `dev/checks/2026-12-07_07_current_fits.R`. It retains the
+Stan inputs and raw chain CSVs as well as diagnostics, posterior summaries
+and figures. Compact results and run instructions are saved under
+`dev/checks/results/2026-12-07_07_current_fits/`. The local full run is in
+`dev/results/2026-12-07_07_current_fits/` (ignored by Git because it includes
+large chain files and a local package installation).
+
+**Environment.** R 4.5.2, CmdStan 2.37.0, cmdstanr 0.9.0. Kylie's reference
+file records CmdStan 2.39.0. The current checkout was installed into an
+isolated run-specific library because `devtools` was unavailable. The
+model and analysis settings were unchanged. Input checksums and package
+versions are saved with the results; `inst/extdata/ve_fits.rds` was not
+overwritten. Final summaries were regenerated from the retained chains
+without repeating sampling.
+
+**Data checks.** Aggregated cells preserve events and person-days; FoI
+offsets are finite; no events fall on floored-FoI cells; censor counts
+match the reference.
+
+| Quantity | Waning | No waning |
+|---|---:|---:|
+| Population | 10,000 | 10,000 |
+| Censored at vaccination | 25 | 31 |
+| Aggregated cells | 7,700 | 7,700 |
+| Person-days | 1,654,914 | 1,640,231 |
+| Retained reported cases | 1,533 | 1,528 |
+| Retained vaccinated cases | 157 | 87 |
+
+**Fitting diagnostics.** All eight chains finished successfully.
+Diagnostics below include the sampled parameters and VE, so the maximum
+R-hat can exceed that in the original reference, which checked a smaller
+parameter subset. Representative trace plots for `log_beta`,
+`sigma_gamma` and VE at days 14, 60 and 120 show overlapping chains
+without obvious drift.
+
+| Diagnostic | Waning | No waning |
+|---|---:|---:|
+| Maximum R-hat | 1.00591 | 1.00394 |
+| Minimum bulk ESS | 889 | 1,178 |
+| Minimum tail ESS | 2,034 | 859 |
+| Divergences | 0 | 0 |
+| Maximum-treedepth hits | 0 | 0 |
+| Minimum chain E-BFMI | 0.776 | 0.867 |
+| Median `log_beta` | −4.5076 | −4.4820 |
+| Median `sigma_gamma` | 0.1493 | 0.2514 |
+
+[Waning trace plots](figures/2026-12-07_07_traces_waning.png) and
+[no-waning trace plots](figures/2026-12-07_07_traces_no_waning.png).
+Array indices in these plots include the unvaccinated bin: `VE[15]`,
+`VE[61]` and `VE[121]` correspond to days 14, 60 and 120.
+
+**Comparison with Kylie's saved standard fits.** There was zero numerical
+difference at stored precision in VE medians, lower/upper 90% credible
+limits and daily expected-case means for both scenarios. This is a
+successful reproduction of the saved summaries; it does not imply that
+future runs with other toolchains must be numerically identical.
+
+**VE against the known truth.** Values below are unweighted averages of
+the daily true VE and daily posterior medians within each range, not
+posterior summaries of a separately fitted band effect.
+
+| Days since vaccination | Waning: truth | Waning: estimate | No waning: truth | No waning: estimate |
+|---|---:|---:|---:|---:|
+| 8–13 | 0.600 | 0.534 | 0.600 | 0.489 |
+| 14–29 | 0.725 | 0.659 | 0.800 | 0.672 |
+| 30–44 | 0.592 | 0.695 | 0.800 | 0.746 |
+| 45–59 | 0.491 | 0.572 | 0.800 | 0.742 |
+| 60–89 | 0.378 | 0.432 | 0.800 | 0.829 |
+| 90–119 | 0.275 | 0.137 | 0.800 | 0.819 |
+| 120+ | 0.202 | −0.066 | 0.800 | 0.894 |
+
+The waning-scenario mean error from day 90 is −0.214 (−21.4 percentage
+points); the no-waning error is +0.062. There are 41 vaccinated cases from
+day 90 in the waning scenario, and only 3 in the no-waning scenario
+(none from day 120). Late estimates therefore have limited information
+and wide intervals. The model still measures time since vaccination at
+reporting, while the simulation's protection acts at infection.
+
+The true curve is inside the pointwise 90% interval on 96.1% (waning)
+and 92.8% (no waning) of assessed days, days 8–160. These are descriptive
+fractions across days within one dataset per scenario, **not** a
+repeated-simulation coverage assessment.
+
+```{r, fig.alt = "Reproduced VE curves from day 8 onward in the waning and no-waning scenarios, with 90% credible intervals and the known true curves. Late waning estimates fall below truth and have wide intervals."}
+fig("2026-12-07_07_ve_vs_truth.png")
+```
+
+**Observed versus expected cases.** The fitted curves follow the broad
+epidemic trajectories in both vaccination groups. Aggregate totals are
+close, while daily counts fluctuate around the expected curves.
+
+| Scenario / group | Observed | Posterior mean expected total |
+|---|---:|---:|
+| Waning / unvaccinated | 1,376 | 1,377.1 |
+| Waning / vaccinated | 157 | 157.7 |
+| No waning / unvaccinated | 1,441 | 1,441.1 |
+| No waning / vaccinated | 87 | 87.7 |
+
+```{r, fig.alt = "Observed daily case counts and model-expected counts by vaccination group and scenario. The fitted mean follows the epidemic trajectory; bands show uncertainty in expected counts, not predictive intervals."}
+fig("2026-12-07_07_observed_vs_expected.png")
+```
+
+The plotted bands are 90% intervals for the **expected count**, not
+predictive intervals for observations; individual case counts need not
+fall inside them. These are in-sample fit checks.
+
+**Conclusion.** MF-01 is complete: both standard fits and their known
+limitations have been reproduced, with satisfactory sampler diagnostics
+and a saved reference for comparison. Convergence does not remove the
+late waning underestimate. The next fitting task is MF-02: introduce
+calendar-time variation in transmission while retaining the FoI offset,
+then compare against this reference. Replicated simulations are still
+needed before judging bias, coverage or the need for frailty.
+
+---
+
+## 14. 2026-12-07 — Weekly calendar-time transmission model and paired comparison (MF-02) {#e14}
+
+**Question.** Does allowing transmission to vary by calendar week improve
+VE(t) estimation, particularly the late underestimate in the waning
+scenario, when compared on the same data as MF-01?
+
+**Model.** Added `inst/stan/ve_calendar.stan`, available through
+`ve_stan_file("calendar")` and `fit_ve(model = "calendar")`. Its likelihood is
+
+\[
+\log\mu_n = \log\beta + \delta_{w(n)} + \log\bar I_n + \log D_n
+              + \gamma_{t(n)}V_n.
+\]
+
+The calendar walk is generated from independent standard-normal
+innovations: \(r_1=0\), \(r_w=r_{w-1}+z_{w-1}\), and
+\(\delta_w=\sigma_\beta(r_w-\bar r)\). Thus the deviations sum to zero,
+separating them from the overall intercept. The step standard deviation
+has a half-normal prior with scale 0.5 per calendar bin. The FoI offset,
+`log_beta ~ normal(0, 2)`, and all VE random-walk priors are unchanged.
+This is a correction to the FoI's transmission scaling, not an estimate
+of HERMES's per-contact transmission probability.
+
+`make_stan_data()` now supplies `T_calendar` and `calendar_bin`, with
+seven-day bins starting at study day 1. Both datasets have 26 bins;
+the final bin covers days 176–180. Gaps in observed days are retained
+in the calendar index. Daily bins are supported with
+`calendar_bin_width = 1`, but changing the bin width changes the
+interpretation of the per-step smoothing prior and has not been assessed
+in this entry. The original model remains the package default.
+
+**Data and comparison.** Reused the saved MF-01 constant-transmission fits
+and fitted the new weekly model to both packaged datasets. Prepared the
+data with the same seven-day censoring, POLYMOD FoI, `theta = 0`, infection
+duration 7, reporting shift 2 and FoI lag 1. Field-by-field equality checks
+confirm that every original cell and Stan input is identical to MF-01;
+only calendar indices have been added. The exact baseline inputs are
+archived with the comparison. Counts are unchanged: 25 / 31 people
+censored and 157 / 87 vaccinated cases retained (waning / no waning).
+VE comparisons use days 8–160 and unweighted daily summaries, as in MF-01.
+
+**Fitting and environment.** Four chains, 1,000 warm-up plus 1,000 sampling
+iterations per chain, seed 42, maximum treedepth 10. An initial waning fit
+at `adapt_delta = 0.95` had 7 divergent transitions in 4,000 draws. Final
+fits use `adapt_delta = 0.99` in both scenarios; this changes sampling
+controls, not the posterior model. The constant comparators retain their
+successful MF-01 runs at 0.95. Both analyses used R 4.5.2 and local
+CmdStan 2.37.0. Kylie's packaged reference and all MF-01 findings are
+preserved.
+
+**Script and records.** `dev/checks/2026-12-07_08_calendar.R`; compact
+results and exact inputs in
+`dev/checks/results/2026-12-07_08_calendar/`. Raw final chains are in the
+local, Git-ignored `dev/results/2026-12-07_08_calendar/tuned/`; the initial
+0.95 waning pilot is retained in the parent run folder. Reporting-code
+errors were corrected and the completed final waning chains reused;
+the final comparison completed successfully. The analysis script checks
+input/settings/version consistency before resuming a saved run.
+
+**Diagnostics.** Both final weekly fits have satisfactory numerical
+diagnostics. Representative traces overlap without obvious drift.
+
+| Diagnostic, weekly model | Waning | No waning |
+|---|---:|---:|
+| Maximum R-hat | 1.00568 | 1.00570 |
+| Minimum bulk ESS | 920 | 917 |
+| Minimum tail ESS | 1,422 | 881 |
+| Divergences | 0 | 0 |
+| Maximum-treedepth hits | 0 | 0 |
+| Minimum chain E-BFMI | 0.795 | 0.904 |
+| Median `sigma_beta` | 0.0388 | 0.0462 |
+
+The full package test suite passed, including new checks of week
+boundaries, gaps, single-week inputs, daily indexing, invalid bin widths,
+and the error for legacy inputs lacking calendar indices. Actual posterior
+draws also pass checks that calendar deviations sum to zero and that
+the reported calendar transmission and cell log means reconstruct
+correctly from the inputs and parameters (tolerance `1e-5` for CSV rounding).
+
+[Waning trace plots](figures/2026-12-07_08_traces_waning.png) and
+[no-waning trace plots](figures/2026-12-07_08_traces_no_waning.png).
+As before, VE array indices include the unvaccinated bin, so `VE[15]`,
+`VE[61]` and `VE[121]` represent days 14, 60 and 120.
+
+**Paired results.** Errors below compare daily posterior medians with
+known true VE. They describe these two datasets, not average bias over
+replicated epidemics. A percentage point is 0.01 on the VE scale.
+
+| Measure | Waning: constant | Waning: weekly | No waning: constant | No waning: weekly |
+|---|---:|---:|---:|---:|
+| Mean absolute VE error, days 8–160 (percentage points) | 14.47 | 9.92 | 7.02 | 7.66 |
+| Mean signed VE error, days 90–160 (percentage points) | −21.36 | −10.08 | +6.19 | +7.81 |
+| Mean absolute VE error, days 90–160 (percentage points) | 21.36 | 10.28 | 6.85 | 7.98 |
+| Mean 90% interval width, days 8–160 (percentage points) | 82.33 | 74.01 | 45.27 | 41.19 |
+| True VE inside pointwise 90% interval, fraction of assessed days | 0.961 | 0.961 | 0.928 | 0.948 |
+| Daily-group Poisson deviance at posterior mean expected counts | 339.09 | 329.75 | 311.91 | 300.27 |
+
+The interval-inclusion fractions are across days within one dataset,
+not repeated-simulation coverage. Deviance is an in-sample comparison
+of the same day-by-vaccination-status counts; it is not adjusted for
+model complexity and does not measure predictive performance.
+
+| Scenario | Days since vaccination | True VE | Constant | Weekly |
+|---|---|---:|---:|---:|
+| Waning | 8–13 | 0.600 | 0.534 | 0.546 |
+| Waning | 14–29 | 0.725 | 0.659 | 0.660 |
+| Waning | 30–44 | 0.592 | 0.695 | 0.695 |
+| Waning | 45–59 | 0.491 | 0.572 | 0.586 |
+| Waning | 60–89 | 0.378 | 0.432 | 0.470 |
+| Waning | 90–119 | 0.275 | 0.137 | 0.224 |
+| Waning | 120+ | 0.202 | −0.066 | 0.065 |
+| No waning | 8–13 | 0.600 | 0.489 | 0.490 |
+| No waning | 14–29 | 0.800 | 0.672 | 0.673 |
+| No waning | 30–44 | 0.800 | 0.746 | 0.751 |
+| No waning | 45–59 | 0.800 | 0.742 | 0.753 |
+| No waning | 60–89 | 0.800 | 0.829 | 0.841 |
+| No waning | 90–119 | 0.800 | 0.819 | 0.840 |
+| No waning | 120+ | 0.800 | 0.894 | 0.906 |
+
+Band values are averages of daily truth and daily posterior medians, not
+posterior summaries of separately fitted band effects.
+
+```{r, fig.alt = "Constant and weekly-transmission VE estimates against the known truth in both scenarios. Weekly transmission brings late waning estimates closer to truth, while no-waning estimates change little and remain high late in follow-up."}
+fig("2026-12-07_08_ve_comparison.png")
+```
+
+**Interpretation.** Weekly transmission roughly halves the late
+underestimate in this waning example, consistent with the earlier
+calendar-day GLM check (entry 9). The improvement is not uniform:
+the estimate at days 60–89 moves farther above truth. In the no-waning
+example the overall absolute error and late overestimate increase
+slightly, despite a modest improvement in case deviance. Only three
+vaccinated cases occur from day 90 in that scenario and none from day
+120, so its late VE trajectory is weakly informed.
+
+The fitted weekly FoI scaling rises later in both datasets, with much
+wider late uncertainty in the no-waning scenario. This describes residual
+calendar variation relative to the fixed FoI offset; it should not be
+interpreted as evidence that the simulation's per-contact transmission
+parameter changed.
+
+```{r, fig.alt = "Weekly posterior transmission scaling of the FoI offset versus the constant-model estimate. Scaling increases later in both scenarios, with wider uncertainty at the ends of follow-up."}
+fig("2026-12-07_08_calendar_transmission.png")
+```
+
+Both models follow the broad observed epidemic in both vaccination
+groups. Aggregate expected totals remain close to observed totals;
+the weekly model's vaccinated totals are 157.6 versus 157 observed
+(waning) and 87.8 versus 87 observed (no waning). Case-fit bands describe
+uncertainty in expected counts, not predictive intervals for observations.
+
+```{r, fig.alt = "Observed cases and constant versus weekly-transmission fitted expectations, shown by vaccination status and scenario. Both follow the epidemic trajectory, with modest changes under weekly transmission."}
+fig("2026-12-07_08_case_comparison.png")
+```
+
+**Conclusion and next step.** MF-02 and the first comparison milestone
+are complete. The optional weekly model is implemented, tested and
+compared on identical data from both scenarios. The late waning error
+is reduced but not removed, and the no-waning result does not establish
+an improvement. Keep the current package default while completing
+MF-03 (prior and daily/weekly-bin sensitivity) and MF-04 (replicate
+simulations). Neither reporting delays nor the unsupported first week
+have been resolved by this extension.
+
+---
+
+## 15. 2026-12-07 — Prior sensitivity and daily versus weekly calendar effects (MF-03) {#e15}
+
+**Question.** Do the initial log-hazard-ratio prior, smoothing-prior scales
+or calendar resolution materially change VE(t), and which specification
+should be carried into replicated validation?
+
+**Implementation.** The existing calendar model now accepts four prior
+fields through `fit_ve(model = "calendar", priors = list(...))`:
+`gamma_initial_mean`, `gamma_initial_sd`, `sigma_gamma_prior_scale` and
+`sigma_beta_prior_scale`. Defaults retain the MF-02 model: an initial
+Normal(−1, 1) log-HR anchor and half-normal step-SD priors with scale 0.5.
+Prior values stored in prepared inputs are respected; explicit overrides
+take precedence. Unknown names, non-finite/non-scalar values and
+non-positive scales are rejected. The constant-transmission models and
+the package-wide model default are unchanged.
+
+**Design, set before fitting.** Fitted all eight settings below to each
+dataset: 16 fits, four chains and 4,000 retained draws per fit. Each weekly
+alternative changes one setting; this is not a full factorial design.
+The overall `log_beta ~ normal(0, 2)` prior, initial-anchor SD 1 and prior
+families were held fixed.
+
+| Setting | Calendar days per bin | Initial log-HR mean | VE step-SD prior scale | Calendar step-SD prior scale |
+|---|---:|---:|---:|---:|
+| Weekly reference | 7 | −1 | 0.5 | 0.5 |
+| Initial mean 0 | 7 | 0 | 0.5 | 0.5 |
+| VE tighter | 7 | −1 | 0.25 | 0.5 |
+| VE wider | 7 | −1 | 1 | 0.5 |
+| Calendar tighter | 7 | −1 | 0.5 | 0.25 |
+| Calendar wider | 7 | −1 | 0.5 | 1 |
+| Daily, matched increments | 1 | −1 | 0.5 | 0.5 / √7 ≈ 0.189 |
+| Daily, unscaled | 1 | −1 | 0.5 | 0.5 |
+
+The step-SD priors are half-normal, with the stated parent-normal scale.
+Seven independent daily increments have conditional SD √7 times the
+daily step SD, so dividing its prior scale by √7 matches the prior scale
+for seven-day increments. The daily and weekly processes still differ
+within weeks. The unscaled daily setting also changes the implied
+seven-day roughness prior; it is a secondary sensitivity comparison.
+Initial mean 0 centres the walk anchor at no effect on the log-HR scale;
+it does not fix VE at zero or make the first week identifiable.
+
+**Data and fitting.** Used the same packaged scenarios, seven-day
+censoring and POLYMOD FoI pipeline as MF-02. Exact equality of all original
+MF-01 cells and Stan inputs is checked for weekly and daily preparation
+before prior fields are added. The weekly reference was refitted using
+the configurable implementation and common controls, rather than reusing
+old draws across implementations. There are 26 weekly / 180 daily
+calendar bins; person-time and events are unchanged.
+
+All fits use four chains, 1,000 warm-up plus 1,000 sampling iterations per
+chain, seed 42, `adapt_delta = 0.995` and maximum treedepth 12. A
+pre-specified retry plan tightens controls and then increases sampling
+if post-warm-up diagnostics fail. No retries were needed. The two
+scenarios ran independently in separate libraries and compilation caches.
+R 4.5.2 and CmdStan 2.37.0 were used; manifests retain full package
+versions, input hashes and script hashes.
+
+**Script and saved records.** `dev/checks/2026-12-07_09_prior_sensitivity.R`.
+Shared summaries, exact inputs, methods and the working MF-04 specification
+are in `dev/checks/results/2026-12-07_09_prior_sensitivity/`. Raw chains
+and run libraries remain locally under the Git-ignored
+`dev/results/2026-12-07_09_prior_sensitivity/`. The exact MF-02 Stan source
+was archived alongside its earlier results before extending prior
+configurability; those results were not overwritten.
+
+**Checks.** The full package test suite passed, including prior defaults,
+saved-data precedence, invalid/unknown prior rejection and the earlier
+calendar-index checks. A grouped-sum implementation accelerates expected
+case summaries; its preflight check agrees with the existing
+`expected_cases()` on known group totals and intervals. Every fit checks
+preservation of event totals, finite expected counts, zero-sum calendar
+effects and reconstruction of cell log means from the actual posterior
+draws (tolerance `1e-5` for CSV rounding).
+
+**Sampling diagnostics across all 16 fits.**
+
+| Measure | Across-fit result |
+|---|---:|
+| Fits passing the pre-specified checks | 16 / 16 |
+| Maximum R-hat | 1.00777 |
+| Minimum bulk ESS | 744 |
+| Minimum tail ESS | 540 |
+| Retained divergent transitions | 0 |
+| Retained maximum-treedepth hits | 0 |
+| Minimum chain E-BFMI | 0.741 |
+| Numerical retries | 0 |
+
+The parameter with the highest R-hat in each fit was plotted and checked;
+the chains overlap without obvious drift. The weekly reference's
+`sigma_gamma` trace has some autocorrelation but passes the stated checks.
+[Waning traces](figures/2026-12-07_09_traces_waning.png) and
+[no-waning traces](figures/2026-12-07_09_traces_no_waning.png) are saved.
+Daily runs had longer, more variable warm-up in this run. Wall times are
+recorded, but overlapping scenario jobs and compilation prevent treating
+them as a controlled performance benchmark.
+
+**Results.** VE comparisons exclude days 1–7 and use the same unweighted
+daily summaries as MF-01/MF-02. Errors below are in percentage points and
+describe one outbreak per scenario, not bias over replicated datasets.
+
+| Setting | Waning: mean absolute error, days 8–160 | No waning: mean absolute error, days 8–160 | Waning: mean error, days 90–160 | No waning: mean error, days 90–160 |
+|---|---:|---:|---:|---:|
+| Weekly reference | 10.41 | 7.75 | −10.92 | +7.98 |
+| Initial mean 0 | 9.64 | 7.61 | −9.84 | +7.73 |
+| VE tighter | 10.21 | 7.34 | −10.71 | +7.33 |
+| VE wider | 10.43 | 7.90 | −11.04 | +8.12 |
+| Calendar tighter | 10.27 | 7.76 | −10.73 | +8.01 |
+| Calendar wider | 10.24 | 7.81 | −10.59 | +8.00 |
+| Daily, matched increments | 9.90 | 7.64 | −10.00 | +7.74 |
+| Daily, unscaled | 10.10 | 7.83 | −10.17 | +7.90 |
+
+The freshly sampled weekly reference has the same prior model as MF-02;
+changed sampler controls and a fresh compiled implementation give different
+Monte Carlo draws. Its mean late error differs from the older summary by
+−0.84 / +0.17 percentage points (waning / no waning). Within-study
+sensitivity comparisons use this fresh reference consistently. Numerical
+differences from MF-02 are saved in `weekly_refit_vs_mf02.csv`.
+
+**Prior sensitivity.** Across the five weekly prior alternatives, the
+largest absolute changes in averages of daily VE medians within the
+pre-specified bands were **1.34 percentage points (waning)** and
+**1.04 (no waning)**. Individual-day differences can be larger; for
+example, the initial-mean-zero waning fit differs by about 4 points near
+day 148. The mean shift over days 8–29 for that prior change is only
+−0.12 / −0.21 points. These checks support stability within the tested
+prior range; they do not address untested prior families or interactions.
+
+```{r, fig.alt = "VE curves under an initial-prior shift and halved/doubled smoothing scales, with the weekly reference and its 90% interval. Curves overlap closely in both scenarios; late intervals remain wide."}
+fig("2026-12-07_09_prior_sensitivity.png")
+```
+
+**Daily versus weekly.** With seven-day increment scales matched, the
+largest time-band changes are **1.29 points (waning)** and **0.52
+(no waning)**. Keeping the unscaled daily prior gives maxima of 1.10 /
+0.85 points. The small changes in estimation error and in-sample case
+deviance do not show a consistent advantage for daily effects. Daily
+resolution does not remove the late underestimate in the waning example
+or the late overestimate in the no-waning example.
+
+```{r, fig.alt = "Weekly, matched-daily and unscaled-daily VE curves with 90% credible intervals. Estimates and uncertainty bands overlap closely in both datasets, with persistent late uncertainty and error relative to the known truth."}
+fig("2026-12-07_09_calendar_resolution.png")
+```
+
+The band comparison uses averages of daily posterior medians, not
+posterior contrasts between model parameters. Bands are days 8–13,
+14–29, 30–44, 45–59, 60–89, 90–119 and 120+; all are retained in the
+tables and selected bands are shown below.
+
+```{r, fig.alt = "Changes in average daily VE medians by time-since-vaccination band and scenario under alternative priors and daily effects. All band changes are within about 1.4 percentage points."}
+fig("2026-12-07_09_band_sensitivity.png")
+```
+
+**Numerical precision and weakly informed periods.** The median MCSE
+across daily VE medians is about 0.30–0.34 points (waning) and
+0.17–0.19 (no waning), depending on configuration. Maximum daily MCSE
+is about 1.30 / 0.53 points, concentrated late. Small differences should
+be judged at this numerical precision; the saved combined MCSE summaries
+are descriptive, not hypothesis tests.
+
+Stable medians do not make the tails well informed. Across weekly prior
+settings, mean 90% interval widths from day 120 range from 136–146 points
+(waning) and 58–62 (no waning). Only 13 / 0 vaccinated cases occur there;
+from day 90 the counts are 41 / 3. Smoothing and extrapolation remain
+important in these sparse periods. The first seven days are still
+excluded. Pointwise inclusion of truth across days and in-sample case
+deviance remain descriptive, not replicated coverage or out-of-sample
+performance measures.
+
+**Working specification for MF-04.** Carry the **weekly reference**
+forward as the primary calendar-model benchmark: Normal(−1, 1) initial
+log-HR anchor, half-normal scale 0.5 for the VE step SD and weekly
+calendar step SD, four chains, 1,000 warm-up plus 1,000 sampling
+iterations, `adapt_delta = 0.995` and maximum treedepth 12. This preserves
+the earlier benchmark, is stable across the tested priors, and uses
+26 calendar bins rather than 180 without a clear loss in these checks.
+Keep initial mean 0 and matched-daily effects as sensitivity arms.
+`mf04_candidate.json` records this provisional configuration; record an
+explicit fit seed for every replicate.
+
+**Conclusion.** MF-03 is complete. The tested prior and calendar-resolution
+choices cause modest changes in time-band estimates, but do not resolve
+the remaining late error or uncertainty. The next task is MF-04:
+replicate simulations to evaluate bias and interval coverage, including
+censoring-window sensitivity. No new package-wide model default has
+been adopted from these two example outbreaks.
 
 ---
 

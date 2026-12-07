@@ -9,7 +9,6 @@ Description: Methods for estimating vaccine effectiveness as a function of
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Suggests: 
     cmdstanr,
     ggplot2,
@@ -39,3 +38,4 @@ BugReports: https://github.com/kylieainslie/surviver/issues
 Remotes: 
     stan-dev/cmdstanr
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2

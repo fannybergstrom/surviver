@@ -89,8 +89,31 @@ and `incidence` data frames (see `?ve_population`).
 | Fit the model | `make_stan_data()`, `fit_ve()`, `extract_ve()`, `plot_ve()`, `expected_cases()` |
 | Validation | `true_ve()`, `simulate_counts()` |
 
-Two Stan models are bundled (`ve_stan_file()`): `"noncentered"` (default)
-and `"centered"` parameterisations of the random walk.
+Three Stan models are bundled (`ve_stan_file()`): `"noncentered"` (default)
+and `"centered"` parameterisations of the VE random walk, and `"calendar"`,
+which also lets transmission vary over calendar time while retaining the
+FoI offset. Calendar deviations follow a non-centred random walk constrained
+to sum to zero, separating them from the overall transmission level.
+
+```r
+# make_stan_data() includes weekly calendar indices by default
+fit_calendar <- fit_ve(sd, model = "calendar", adapt_delta = 0.99, seed = 42)
+ve_calendar <- extract_ve(fit_calendar)
+
+# sensitivity to the VE walk's initial log-hazard-ratio prior
+fit_initial_zero <- fit_ve(sd, model = "calendar", adapt_delta = 0.995,
+                           priors = list(gamma_initial_mean = 0), seed = 42)
+```
+
+Weeks start at study day 1. To use daily calendar effects, rebuild the
+inputs with `make_stan_data(pd, foi, calendar_bin_width = 1)`. The smoothing
+prior acts per calendar bin. To match the prior scale of seven-day
+increments in a daily model, pass
+`priors = list(sigma_beta_prior_scale = 0.5 / sqrt(7))` to `fit_ve()`.
+This matches increment scales; daily and weekly processes still differ
+within each week. See `?fit_ve` for all supported prior settings.
+The original constant-transmission model remains the default;
+see the lab notebook for comparisons and validation limits.
 
 ## Data
 
@@ -109,6 +132,8 @@ of HERMES (set `HERMES_PATH`).
 
 ## Development
 
+- [Model-fitting checklist](dev/model-fitting-checklist.md): shared tasks,
+  owners, progress and results for Fanny and Cathal.
 - [Handover notes](https://kylieainslie.github.io/surviver/articles/handover.html):
   where everything lives, setup, how to regenerate or adapt the simulations,
   and what to do next.

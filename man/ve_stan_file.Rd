@@ -4,11 +4,12 @@
 \alias{ve_stan_file}
 \title{Path to a bundled Stan model}
 \usage{
-ve_stan_file(model = c("noncentered", "centered"))
+ve_stan_file(model = c("noncentered", "centered", "calendar"))
 }
 \arguments{
 \item{model}{\code{"noncentered"} (default) or \code{"centered"} parameterisation of
-the random walk on log hazard ratios.}
+the random walk on log hazard ratios, or \code{"calendar"} for non-centred
+random walks on both log hazard ratios and calendar-time transmission.}
 }
 \value{
 File path to the \code{.stan} file.

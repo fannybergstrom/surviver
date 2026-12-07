@@ -6,13 +6,14 @@
 \usage{
 fit_ve(
   stan_data,
-  model = c("noncentered", "centered"),
+  model = c("noncentered", "centered", "calendar"),
   chains = 4,
   iter_warmup = 1000,
   iter_sampling = 1000,
   adapt_delta = 0.95,
   max_treedepth = 10,
   seed = NULL,
+  priors = NULL,
   ...
 )
 }
@@ -22,6 +23,16 @@ fit_ve(
 \item{model}{Stan model; see \code{\link[=ve_stan_file]{ve_stan_file()}}.}
 
 \item{chains, iter_warmup, iter_sampling, adapt_delta, max_treedepth, seed}{Passed to \verb{$sample()}.}
+
+\item{priors}{Optional named list for \code{model = "calendar"} only.
+Supported entries are \code{gamma_initial_mean} (default -1),
+\code{gamma_initial_sd} (1), \code{sigma_gamma_prior_scale} (0.5), and
+\code{sigma_beta_prior_scale} (0.5). The first pair sets the normal prior
+on the VE walk's initial log hazard ratio; the last pair sets the
+half-normal priors on the VE and calendar step standard deviations.
+Values must be finite scalars and all standard deviations/scales must
+be positive. Prior fields already stored in \code{stan_data} are respected;
+explicit \code{priors} entries override them. Missing entries use defaults.}
 
 \item{...}{Further arguments to \verb{$sample()}.}
 }
@@ -37,4 +48,18 @@ vaccination:
 VE is \eqn{1 - \exp(\gamma(t))}. Requires
 \href{https://mc-stan.org/cmdstanr/}{cmdstanr} and CmdStan. The compiled model
 is cached in \code{tools::R_user_dir("surviver", "cache")}.
+}
+\details{
+With \code{model = "calendar"}, transmission is \code{log_beta} plus a
+sum-to-zero random walk over calendar bins. The deviations are built
+from non-centred standard-normal innovations, with step standard
+deviation \code{sigma_beta ~ normal(0, 0.5)} restricted to positive values.
+The original prior on \code{log_beta} and the VE random walk are retained.
+Use \code{\link[=make_stan_data]{make_stan_data()}} to supply calendar indices; its default bins are
+weeks starting at study day 1. The original model remains the default.
+Calendar-model priors can be varied through \code{priors}; defaults reproduce
+the original calendar specification. Scales are per random-walk step.
+To match the prior scale for seven-day calendar increments when moving
+from weekly to daily bins, divide \code{sigma_beta_prior_scale} by \code{sqrt(7)}.
+This matches increment scales, not the entire piecewise-constant process.
 }

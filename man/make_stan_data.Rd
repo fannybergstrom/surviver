@@ -4,7 +4,12 @@
 \alias{make_stan_data}
 \title{Build Stan input for the time-varying VE model}
 \usage{
-make_stan_data(person_days, foi, max_days_since_vax = NULL)
+make_stan_data(
+  person_days,
+  foi,
+  max_days_since_vax = NULL,
+  calendar_bin_width = 7L
+)
 }
 \arguments{
 \item{person_days}{Output of \code{\link[=expand_person_days]{expand_person_days()}}.}
@@ -13,6 +18,11 @@ make_stan_data(person_days, foi, max_days_since_vax = NULL)
 
 \item{max_days_since_vax}{Last day since vaccination with its own bin.
 Defaults to the longest observed.}
+
+\item{calendar_bin_width}{Positive integer number of study days per
+calendar bin. Defaults to 7 (weeks); use 1 for daily calendar effects.
+The calendar random-walk prior is per bin, so changing this width also
+changes its smoothing interpretation.}
 }
 \value{
 A list with two elements:
@@ -31,6 +41,7 @@ person-days, \code{t + 1} for day \code{t} after vaccination.}
 \item{\code{n_persdays}}{Person-days at risk in the cell.}
 \item{\code{Ibar}}{Force-of-infection offset for that day and age group,
 from \code{foi}.}
+\item{\code{calendar_bin}}{Calendar-time bin, starting at study day 1.}
 }
 
 \strong{\code{data}}: the list passed to Stan, built from \code{cells} (same row
@@ -45,6 +56,8 @@ used).}
 \item{\code{log_Ibar}, \code{log_persdays}}{Logs of \code{cells$Ibar} and
 \code{cells$n_persdays}, used as offsets.}
 \item{\code{vax}, \code{tvax_bin}}{\code{cells$vax_status} and \code{cells$tvax_bin}.}
+\item{\code{T_calendar}, \code{calendar_bin}}{Number of calendar bins (including
+gaps) and the bin index for each cell.}
 }
 }
 \description{
@@ -55,4 +68,9 @@ x day since vaccination, and attaches the force-of-infection offset.
 Days since vaccination are binned by day: bin 1 is unvaccinated, bin
 \code{t + 1} is day \code{t} after vaccination. Days beyond \code{max_days_since_vax}
 share the last bin.
+
+Calendar bins start at study day 1, retaining gaps between observed days.
+By default days 1--7 form bin 1, days 8--14 bin 2, and so on. These
+indices are used by the \code{"calendar"} model and ignored by the original
+constant-transmission models.
 }

@@ -1,0 +1,2 @@
+"scenario","model","adapt_delta","max_rhat","min_ess_bulk","min_ess_tail","divergences","max_treedepth_hits","min_ebfmi","sigma_beta_median"
+"waning","calendar_pilot",0.95,1.00550037155923,886.875139438925,946.541173240269,7,0,0.825732977707658,0.0372124175

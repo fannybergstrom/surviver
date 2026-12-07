@@ -7,10 +7,19 @@
 #' `t + 1` is day `t` after vaccination. Days beyond `max_days_since_vax`
 #' share the last bin.
 #'
+#' Calendar bins start at study day 1, retaining gaps between observed days.
+#' By default days 1--7 form bin 1, days 8--14 bin 2, and so on. These
+#' indices are used by the `"calendar"` model and ignored by the original
+#' constant-transmission models.
+#'
 #' @param person_days Output of [expand_person_days()].
 #' @param foi Output of [force_of_infection()].
 #' @param max_days_since_vax Last day since vaccination with its own bin.
 #'   Defaults to the longest observed.
+#' @param calendar_bin_width Positive integer number of study days per
+#'   calendar bin. Defaults to 7 (weeks); use 1 for daily calendar effects.
+#'   The calendar random-walk prior is per bin, so changing this width also
+#'   changes its smoothing interpretation.
 #'
 #' @return A list with two elements:
 #'
@@ -28,6 +37,7 @@
 #'     \item{`n_persdays`}{Person-days at risk in the cell.}
 #'     \item{`Ibar`}{Force-of-infection offset for that day and age group,
 #'       from `foi`.}
+#'     \item{`calendar_bin`}{Calendar-time bin, starting at study day 1.}
 #'   }
 #'
 #'   **`data`**: the list passed to Stan, built from `cells` (same row
@@ -42,10 +52,19 @@
 #'     \item{`log_Ibar`, `log_persdays`}{Logs of `cells$Ibar` and
 #'       `cells$n_persdays`, used as offsets.}
 #'     \item{`vax`, `tvax_bin`}{`cells$vax_status` and `cells$tvax_bin`.}
+#'     \item{`T_calendar`, `calendar_bin`}{Number of calendar bins (including
+#'       gaps) and the bin index for each cell.}
 #'   }
 #' @export
 make_stan_data <- function(person_days, foi,
-                           max_days_since_vax = NULL) {
+                           max_days_since_vax = NULL,
+                           calendar_bin_width = 7L) {
+  if (!is.numeric(calendar_bin_width) || length(calendar_bin_width) != 1L ||
+      is.na(calendar_bin_width) || !is.finite(calendar_bin_width) ||
+      calendar_bin_width < 1 || calendar_bin_width != floor(calendar_bin_width) ||
+      calendar_bin_width > .Machine$integer.max) {
+    stop("`calendar_bin_width` must be a single positive integer.", call. = FALSE)
+  }
   if (is.null(max_days_since_vax)) {
     max_days_since_vax <- max(c(1, person_days$days_since_vax), na.rm = TRUE)
   }
@@ -67,6 +86,7 @@ make_stan_data <- function(person_days, foi,
     stop("`foi` does not cover every day and age group in `person_days`.",
          call. = FALSE)
   }
+  cells$calendar_bin <- as.integer((cells$day - 1) %/% calendar_bin_width) + 1L
 
   data <- list(
     N            = nrow(cells),
@@ -76,7 +96,9 @@ make_stan_data <- function(person_days, foi,
     log_Ibar     = log(cells$Ibar),
     log_persdays = log(cells$n_persdays),
     vax          = as.integer(cells$vax_status),
-    tvax_bin     = as.integer(cells$tvax_bin)
+    tvax_bin     = as.integer(cells$tvax_bin),
+    T_calendar   = max(cells$calendar_bin),
+    calendar_bin = cells$calendar_bin
   )
   list(data = data, cells = cells)
 }
@@ -84,10 +106,11 @@ make_stan_data <- function(person_days, foi,
 #' Path to a bundled Stan model
 #'
 #' @param model `"noncentered"` (default) or `"centered"` parameterisation of
-#'   the random walk on log hazard ratios.
+#'   the random walk on log hazard ratios, or `"calendar"` for non-centred
+#'   random walks on both log hazard ratios and calendar-time transmission.
 #' @return File path to the `.stan` file.
 #' @export
-ve_stan_file <- function(model = c("noncentered", "centered")) {
+ve_stan_file <- function(model = c("noncentered", "centered", "calendar")) {
   model <- match.arg(model)
   system.file("stan", paste0("ve_", model, ".stan"), package = "surviver",
               mustWork = TRUE)
@@ -104,26 +127,61 @@ ve_stan_file <- function(model = c("noncentered", "centered")) {
 #' [cmdstanr](https://mc-stan.org/cmdstanr/) and CmdStan. The compiled model
 #' is cached in `tools::R_user_dir("surviver", "cache")`.
 #'
+#' With `model = "calendar"`, transmission is `log_beta` plus a
+#' sum-to-zero random walk over calendar bins. The deviations are built
+#' from non-centred standard-normal innovations, with step standard
+#' deviation `sigma_beta ~ normal(0, 0.5)` restricted to positive values.
+#' The original prior on `log_beta` and the VE random walk are retained.
+#' Use [make_stan_data()] to supply calendar indices; its default bins are
+#' weeks starting at study day 1. The original model remains the default.
+#' Calendar-model priors can be varied through `priors`; defaults reproduce
+#' the original calendar specification. Scales are per random-walk step.
+#' To match the prior scale for seven-day calendar increments when moving
+#' from weekly to daily bins, divide `sigma_beta_prior_scale` by `sqrt(7)`.
+#' This matches increment scales, not the entire piecewise-constant process.
+#'
 #' @param stan_data Output of [make_stan_data()], or its `data` element.
 #' @param model Stan model; see [ve_stan_file()].
 #' @param chains,iter_warmup,iter_sampling,adapt_delta,max_treedepth,seed
 #'   Passed to `$sample()`.
+#' @param priors Optional named list for `model = "calendar"` only.
+#'   Supported entries are `gamma_initial_mean` (default -1),
+#'   `gamma_initial_sd` (1), `sigma_gamma_prior_scale` (0.5), and
+#'   `sigma_beta_prior_scale` (0.5). The first pair sets the normal prior
+#'   on the VE walk's initial log hazard ratio; the last pair sets the
+#'   half-normal priors on the VE and calendar step standard deviations.
+#'   Values must be finite scalars and all standard deviations/scales must
+#'   be positive. Prior fields already stored in `stan_data` are respected;
+#'   explicit `priors` entries override them. Missing entries use defaults.
 #' @param ... Further arguments to `$sample()`.
 #'
 #' @return A `CmdStanMCMC` fit.
 #' @export
 fit_ve <- function(stan_data,
-                   model         = c("noncentered", "centered"),
+                   model         = c("noncentered", "centered", "calendar"),
                    chains        = 4,
                    iter_warmup   = 1000,
                    iter_sampling = 1000,
                    adapt_delta   = 0.95,
                    max_treedepth = 10,
                    seed          = NULL,
+                   priors        = NULL,
                    ...) {
   rlang::check_installed("cmdstanr", reason = "to fit the VE model.")
   if (!is.null(stan_data$data)) stan_data <- stan_data$data
   model <- match.arg(model)
+  if (model == "calendar" &&
+      !all(c("T_calendar", "calendar_bin") %in% names(stan_data))) {
+    stop("The calendar model needs calendar-bin indices. Rebuild inputs ",
+         "with make_stan_data().", call. = FALSE)
+  }
+  if (model != "calendar" && !is.null(priors)) {
+    stop("`priors` is supported only for model = \"calendar\".", call. = FALSE)
+  }
+  if (model == "calendar") {
+    prior_values <- calendar_prior_values(priors, stan_data)
+    stan_data[names(prior_values)] <- prior_values
+  }
 
   exe_dir <- tools::R_user_dir("surviver", "cache")
   dir.create(exe_dir, recursive = TRUE, showWarnings = FALSE)
@@ -140,6 +198,35 @@ fit_ve <- function(stan_data,
     seed            = seed,
     ...
   )
+}
+
+# Resolve and validate calendar-model prior data, including saved inputs.
+calendar_prior_values <- function(priors = NULL, stan_data = list()) {
+  values <- list(gamma_initial_mean = -1, gamma_initial_sd = 1,
+                  sigma_gamma_prior_scale = 0.5, sigma_beta_prior_scale = 0.5)
+  stored <- stan_data[intersect(names(values), names(stan_data))]
+  for (spec in list(stored, priors)) {
+    if (is.null(spec) || (is.list(spec) && !is.data.frame(spec) && !length(spec))) next
+    if (!is.list(spec) || is.data.frame(spec) || is.null(names(spec)) ||
+        anyNA(names(spec)) || any(names(spec) == "") || anyDuplicated(names(spec))) {
+      stop("`priors` must be a named list with unique, non-empty names.", call. = FALSE)
+    }
+    unknown <- setdiff(names(spec), names(values))
+    if (length(unknown)) {
+      stop("Unknown calendar prior: ", paste(unknown, collapse = ", "), call. = FALSE)
+    }
+    for (name in names(spec)) {
+      value <- spec[[name]]
+      if (!is.numeric(value) || length(value) != 1L || is.na(value) ||
+          !is.finite(value) || (name != "gamma_initial_mean" && value <= 0)) {
+        stop("Calendar prior `", name, "` must be a finite numeric scalar",
+             if (name != "gamma_initial_mean") " greater than zero" else "",
+             ".", call. = FALSE)
+      }
+      values[[name]] <- as.numeric(value)
+    }
+  }
+  values
 }
 
 #' Summarise VE by day since vaccination

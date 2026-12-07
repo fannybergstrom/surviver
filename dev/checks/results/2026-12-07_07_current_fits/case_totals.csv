@@ -1,0 +1,5 @@
+"scenario","vax_status","observed","expected_mean"
+"waning",0,1376,1377.07452747558
+"waning",1,157,157.682328121022
+"no_waning",0,1441,1441.05573893354
+"no_waning",1,87,87.7425307287511

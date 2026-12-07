@@ -1,0 +1,26 @@
+{
+  "status": "Provisional primary specification for MF-04 validation",
+  "model": "calendar",
+  "calendar_bin_width": 7,
+  "priors": {
+    "gamma_initial_mean": -1,
+    "gamma_initial_sd": 1,
+    "sigma_gamma_prior_scale": 0.5,
+    "sigma_beta_prior_scale": 0.5
+  },
+  "sampler": {
+    "chains": 4,
+    "iter_warmup": 1000,
+    "iter_sampling": 1000,
+    "adapt_delta": 0.995,
+    "max_treedepth": 12
+  },
+  "seed_used_in_this_study": 42,
+  "replicate_seed_policy": "Choose and record an explicit fit seed for each replicate.",
+  "data_preparation": "Same seven-day-censored POLYMOD FoI pipeline as MF-02.",
+  "additional_sensitivity_arms": [
+    "initial_zero",
+    "daily_matched"
+  ],
+  "adopted_as_package_default": false
+}

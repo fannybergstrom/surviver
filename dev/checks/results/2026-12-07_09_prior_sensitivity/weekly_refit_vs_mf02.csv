@@ -1,0 +1,3 @@
+"scenario","max_abs_daily_change_from_mf02","rms_daily_change_from_mf02","mean_late_change_from_mf02"
+"waning",0.0274761315,0.00779412871537484,-0.00840021912323943
+"no_waning",0.01102249,0.00250502770239349,0.00172029964788732

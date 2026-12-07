@@ -85,6 +85,80 @@ test_that("simulate_counts replaces Y reproducibly", {
 test_that("bundled Stan models exist", {
   expect_true(file.exists(ve_stan_file("noncentered")))
   expect_true(file.exists(ve_stan_file("centered")))
+  expect_true(file.exists(ve_stan_file("calendar")))
+})
+
+test_that("calendar bins respect week boundaries and gaps in study days", {
+  days <- c(1L, 7L, 8L, 14L, 15L, 22L, 42L)
+  pd <- data.frame(age_group = factor(rep("a", length(days))),
+                   vax_status = 0L, day = days, days_since_vax = NA_integer_,
+                   event = c(0L, 1L, rep(0L, 5)))
+  foi <- data.frame(day = days, age_group = pd$age_group, Ibar = 0.1)
+  weekly <- make_stan_data(pd, foi)
+  expect_identical(weekly$data$calendar_bin, c(1L, 1L, 2L, 2L, 3L, 4L, 6L))
+  expect_identical(weekly$data$T_calendar, 6L)
+  expect_identical(weekly$cells$calendar_bin, weekly$data$calendar_bin)
+
+  daily <- make_stan_data(pd, foi, calendar_bin_width = 1L)
+  expect_identical(daily$data$calendar_bin, days)
+  expect_identical(daily$data$T_calendar, 42L)
+  common <- setdiff(names(weekly$data), c("T_calendar", "calendar_bin"))
+  expect_identical(weekly$data[common], daily$data[common])
+  expect_equal(sum(weekly$data$Y), sum(pd$event))
+  expect_equal(sum(weekly$cells$n_persdays), nrow(pd))
+
+  single_week <- make_stan_data(pd[1:2, ], foi[1:2, ])
+  expect_identical(single_week$data$T_calendar, 1L)
+})
+
+test_that("invalid calendar bin widths fail before preparing data", {
+  for (width in list(0, -1, 1.5, NA_real_, Inf, numeric(), c(7, 14), TRUE)) {
+    expect_error(make_stan_data(NULL, NULL, calendar_bin_width = width),
+                  "single positive integer")
+  }
+})
+
+test_that("calendar model gives a useful error for old Stan inputs", {
+  skip_if_not_installed("cmdstanr")
+  expect_error(fit_ve(list(N = 1L), model = "calendar"), "calendar-bin indices")
+})
+
+test_that("calendar priors preserve defaults and support saved-data overrides", {
+  defaults <- calendar_prior_values()
+  expect_identical(defaults, list(gamma_initial_mean = -1, gamma_initial_sd = 1,
+                                  sigma_gamma_prior_scale = 0.5,
+                                  sigma_beta_prior_scale = 0.5))
+  saved <- list(N = 5L, gamma_initial_mean = 0, sigma_beta_prior_scale = 0.2)
+  values <- calendar_prior_values(list(sigma_gamma_prior_scale = 1,
+                                       sigma_beta_prior_scale = 0.25), saved)
+  expect_identical(values, list(gamma_initial_mean = 0, gamma_initial_sd = 1,
+                                sigma_gamma_prior_scale = 1,
+                                sigma_beta_prior_scale = 0.25))
+  expect_identical(calendar_prior_values(NULL, values), values)
+  expect_equal(calendar_prior_values(list(sigma_beta_prior_scale = 0.5 / sqrt(7)))$
+                 sigma_beta_prior_scale * sqrt(7), 0.5)
+})
+
+test_that("invalid calendar priors cannot silently change the fitted model", {
+  for (spec in list(0.5, list(0.5), data.frame(), data.frame(gamma_initial_sd = 1),
+                    setNames(list(1), ""), setNames(list(1), NA_character_),
+                    setNames(list(1, 2), c("gamma_initial_sd", "gamma_initial_sd")))) {
+    expect_error(calendar_prior_values(spec), "named list")
+  }
+  expect_error(calendar_prior_values(list(sigma_btea_prior_scale = 1)), "Unknown calendar prior")
+  for (name in names(calendar_prior_values())) {
+    for (bad in list(NA_real_, Inf, c(1, 2), TRUE, "1", NULL)) {
+      expect_error(calendar_prior_values(setNames(list(bad), name)), "finite numeric scalar")
+    }
+    if (name != "gamma_initial_mean") {
+      for (bad in c(0, -1)) {
+        expect_error(calendar_prior_values(setNames(list(bad), name)), "greater than zero")
+      }
+    }
+  }
+  skip_if_not_installed("cmdstanr")
+  expect_error(fit_ve(list(N = 1L), priors = list(gamma_initial_mean = 0)),
+                 "supported only for model")
 })
 
 test_that("plot_ve builds with and without colour and truth", {

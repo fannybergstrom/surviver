@@ -1,5 +1,13 @@
 # surviver 0.0.0.9000
 
+* `fit_ve(model = "calendar", priors = list(...))` supports validated
+  initial log-hazard-ratio and random-walk scale priors for sensitivity
+  analysis, preserving the existing defaults and respecting saved prior data.
+* `fit_ve(model = "calendar")` adds a non-centred, sum-to-zero random walk
+  on calendar-time log transmission while retaining the FoI offset and VE
+  priors. `make_stan_data(calendar_bin_width = 7)` supplies weekly indices;
+  use 1 for daily bins. The original constant-transmission model remains
+  the default.
 * Initial package, consolidating the Group D analysis from the Lorentz
   Center workshop (June 2026).
 * Data preparation: `ve_population()`, `sample_cohort()`,
