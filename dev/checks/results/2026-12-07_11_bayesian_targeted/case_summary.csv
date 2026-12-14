@@ -1,0 +1,13 @@
+"scenario","policy","model","n_valid","mean_weekly_count_rmse","rmse_mcse"
+"no_waning","oldest_first","HERMES",20,3.61027196005625,0.0862806704710597
+"no_waning","oldest_first","POLYMOD",20,3.6530991052925,0.107268660416669
+"no_waning","oldest_first","no_FoI",20,1.92162260443882,0.0753855403051634
+"no_waning","random","HERMES",20,3.29708172858291,0.211030478319327
+"no_waning","random","POLYMOD",20,3.23105484911064,0.210061851717729
+"no_waning","random","no_FoI",20,2.23599013897139,0.120129029069997
+"waning","oldest_first","HERMES",20,3.98488853340548,0.115782303514854
+"waning","oldest_first","POLYMOD",20,3.93286667342283,0.117971064831112
+"waning","oldest_first","no_FoI",20,2.55899492238622,0.0818788887855307
+"waning","random","HERMES",20,4.17450529294377,0.247901597139952
+"waning","random","POLYMOD",20,4.13014787709844,0.245750139030289
+"waning","random","no_FoI",20,2.93444355545864,0.152388321002474

@@ -1,0 +1,1 @@
+PASS reporter rejects a fit summary with an altered input hash before scoring

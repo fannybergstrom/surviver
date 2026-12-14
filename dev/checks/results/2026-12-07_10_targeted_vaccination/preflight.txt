@@ -1,0 +1,3 @@
+PASS selector edge cases
+PASS legacy exact reproduction: both VE scenarios
+PASS separable age/day offset invariance

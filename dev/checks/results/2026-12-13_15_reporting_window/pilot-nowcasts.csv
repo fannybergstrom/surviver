@@ -1,0 +1,3 @@
+"dataset","scenario","seed","arm","reliable","actual_future_reports","expected_future_reports","parameter_mcse"
+"waning_2026_random","waning",2026,"estimated_corrected",TRUE,23,33.841246912593,0.432498927192886
+"waning_2026_random","waning",2026,"true_corrected",TRUE,23,35.0815164761367,0.426588521597992

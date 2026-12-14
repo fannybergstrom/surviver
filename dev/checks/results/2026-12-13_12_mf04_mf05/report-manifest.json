@@ -1,0 +1,10 @@
+{
+  "complete": true,
+  "planned": 240,
+  "completed": 240,
+  "reliable": 240,
+  "generated_utc": "2026-12-13 09:59:42 UTC",
+  "primary_comparison": "weekly versus constant, seven-day censoring; paired across 20 seeds per scenario",
+  "common_support": "day15 onward; person-time and events identical across windows",
+  "report_hash": "ba020a7ac139d24632fbe94212b66d87"
+}

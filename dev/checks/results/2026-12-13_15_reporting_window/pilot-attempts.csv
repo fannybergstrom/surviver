@@ -1,0 +1,6 @@
+"dataset","scenario","seed","arm","study","job","fit_seed","attempt","warmup","sampling","adapt_delta","depth","elapsed_seconds","max_rhat","min_bulk","min_tail","divergences","depth_hits","min_ebfmi","worst_parameter","reliable","censor","model"
+"waning_2026_random","waning",2026,"estimated_corrected","new",1,1500101,1,1000,1000,0.995,12,845.195577859879,1.00640525226716,1219.99064310888,1357.41067676423,0,0,0.889215170587147,"gamma_innov_raw[158]",TRUE,NA,NA
+"waning_2026_random","waning",2026,"true_corrected","new",3,1500103,1,1000,1000,0.995,12,894.112596988678,1.00649242310133,1403.07569998904,2255.76724895189,0,0,0.848054590787713,"gamma_innov_raw[67]",TRUE,NA,NA
+"waning_2026_random","waning",2026,"IR","previous benchmark",2,1400102,1,1000,1000,0.995,12,6.26861190795898,1.00533928712875,1172.15756710985,1764.14447387181,0,0,0.773250575909289,"gamma_innov_raw[132]",TRUE,0,"weekly"
+"waning_2026_random","waning",2026,"II","previous benchmark",4,1400104,1,1000,1000,0.995,12,6.00605893135071,1.00428921340188,1161.00355093827,1788.50884029342,0,0,0.852351703062997,"gamma_innov_raw[110]",TRUE,0,"weekly"
+"waning_2026_random","waning",2026,"original_R7","previous benchmark",5,1200122,1,1000,1000,0.995,12,6.76311707496643,1.00650268585371,904.224019216722,1389.7353645683,0,0,0.764751810487383,"gamma_innov_raw[83]",TRUE,7,"weekly"

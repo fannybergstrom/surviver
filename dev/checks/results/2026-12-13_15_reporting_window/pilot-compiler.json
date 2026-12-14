@@ -1,0 +1,9 @@
+{
+  "os": "Darwin",
+  "machine": "arm64",
+  "R": "R version 4.5.2 (2025-10-31)",
+  "cmdstan": "2.37.0",
+  "cmdstanr": "0.9.0",
+  "model_md5": "ec84b8bff495f5c9d32fc19390ad8649",
+  "exe_md5": "e993e3f5faf1efff9def17071cbaa0cb"
+}

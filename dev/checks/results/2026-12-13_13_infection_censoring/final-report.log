@@ -1,0 +1,10 @@
+  planned completed reliable unreliable remaining
+1     160       160      160          0         0
+FULL COMPARISON: 400 fits, 400 reliable. Saved /Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_13_infection_censoring/report
+PASS all 40 exact replays, 160 jobs and 200 rule-classification audits
+PASS reinfection/onset attribution, vaccination-day boundary, future reports and already-ended follow-up
+PASS event observers consume no random draws
+PASS both oracle likelihoods against full cells: 160 checks; max difference 8.913048e-11 
+PASS fixed common reference weights/truth and case/person-time removal for all 80 oracle inputs
+PASS full report: 400 fits, 20 paired seeds, identical targets under all five rules
+PASS exported complete event histories and report-source links for every observed vaccinated case

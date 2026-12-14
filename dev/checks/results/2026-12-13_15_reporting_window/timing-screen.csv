@@ -1,0 +1,5 @@
+"implementation","clock","chains","warmup","sampling","seconds","purpose"
+"scalar","estimated",1,100,100,77.003,"Timing only; not scientific fits or diagnostic validation"
+"scalar","true",1,100,100,79.729,"Timing only; not scientific fits or diagnostic validation"
+"vectorized","estimated",1,100,100,86.55655,"Timing only; not scientific fits or diagnostic validation"
+"vectorized","true",1,100,100,88.66897,"Timing only; not scientific fits or diagnostic validation"

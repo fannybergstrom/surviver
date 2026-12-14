@@ -1,0 +1,21 @@
+# Export only frozen, portable files. Excludes local binaries and raw chains.
+args<-commandArgs(trailingOnly=TRUE);stopifnot(length(args)==1L)
+out<-normalizePath(args[1]);b<-file.path(out,"bundle")
+Sys.setenv(MF15_FUNCTIONS_ONLY=1);source("dev/checks/2026-12-13_15_reporting_window.R")
+manifest<-mf15_verify(b,all=TRUE)
+staging<-file.path(out,"export");dir.create(staging,showWarnings=FALSE)
+dest<-file.path(staging,"mf08-reporting-window-bundle");dir.create(dest,showWarnings=FALSE)
+paths<-c(names(manifest$hashes),"manifest.rds","manifest.json")
+for(path in paths) {
+  target<-file.path(dest,path);dir.create(dirname(target),recursive=TRUE,showWarnings=FALSE)
+  stopifnot(file.copy(file.path(b,path),target,overwrite=TRUE))
+}
+stopifnot(identical(m45_hash(b,paths),m45_hash(dest,paths)))
+archive<-file.path(out,"mf08-reporting-window-bundle.tar.gz")
+oldwd<-getwd();setwd(staging)
+utils::tar(archive,files="mf08-reporting-window-bundle",compression="gzip",tar="internal")
+setwd(oldwd)
+listed<-utils::untar(archive,list=TRUE)
+stopifnot(!any(grepl("/(raw|compiled|results|report)/",listed)),!any(grepl("^/|(^|/)\\.\\.(/|$)",listed)))
+write.csv(data.frame(file=paths,md5=unname(m45_hash(b,paths))),file.path(out,"export-manifest.csv"),row.names=FALSE)
+cat(archive,"\n",format(file.info(archive)$size/1024^2,digits=3),"MiB\n")

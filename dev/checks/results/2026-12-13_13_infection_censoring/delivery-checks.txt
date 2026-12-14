@@ -1,0 +1,8 @@
+PASS 123 local documentation links
+PASS complete report: 400/400 reliable fits, including 160 new fits
+PASS reporter source hash
+PASS MF-05 complete status and unique notebook entry19
+PASS notebook knit
+PASS original simulation, reference-fit, history and scientific-input hashes
+PASS figures visually inspected, including panel letters
+PASS git diff --check

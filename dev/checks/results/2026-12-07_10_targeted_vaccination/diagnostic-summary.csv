@@ -1,0 +1,5 @@
+"scenario","policy","n","mean_cases","mean_vaccinated_cases","mean_vaccination_age","min_overlap","mean_overlap","mean_exposure_ratio"
+"no_waning","oldest_first",20,1956.9,65.45,65.1727417894884,1,1,0.393203797104846
+"no_waning","random",20,1254.9,96.7,40.3841782946395,1,1,0.824128517390877
+"waning","oldest_first",20,2088.55,136.9,65.1731704189274,1,1,0.421060177083317
+"waning","random",20,1598.75,240.35,40.3937927940553,1,1,0.823746441994748

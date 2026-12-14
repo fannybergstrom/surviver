@@ -1,0 +1,6 @@
+PASS constant censor 0 Stan data/init serialization and VE transform
+PASS weekly censor 0 Stan data/init serialization and VE transform
+PASS constant censor 7 Stan data/init serialization and VE transform
+PASS weekly censor 7 Stan data/init serialization and VE transform
+PASS constant censor 14 Stan data/init serialization and VE transform
+PASS weekly censor 14 Stan data/init serialization and VE transform

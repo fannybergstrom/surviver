@@ -22,22 +22,22 @@ temporary folder).
 
 ## Status and open questions
 
-*Last updated 2026-12-07.*
+*Last updated 2026-12-13.*
 
 | Question | Status | Entry |
 |---|---|---|
-| Does `fit_ve()` recover a known VE(t)? | Yes, broadly; standard seven-day-censored fits reproduced on 2026-12-07. Late waning bias remains | [7](#e07), [13](#e13) |
-| Why is the estimated curve about a week behind the truth? | Partly reporting time vs infection time (**deferred** to the planned delay extension). Much of the underestimate at days 7–29 is due to people infected before vaccination, which censoring fixes | [7](#e07), [12](#e12) |
-| Why is late (90+ day) VE underestimated in the waning scenario? | A weekly transmission random walk reduces mean late error from −0.214 to −0.101 on the reference dataset. Residual error and generalisability need replicate simulations | [8](#e08), [9](#e09), [14](#e14) |
+| Does `fit_ve()` recover a known VE(t)? | Reference fits reproduce, but repeated validation shows residual bias and low coverage in several periods, including with oracle infection dates | [18](#e18), [19](#e19), [20](#e20) |
+| Why is the estimated curve about a week behind the truth? | Oracle dates reduce days-8–14 error, but residual error remains. A latent-date/reporting-window extension and the full 40-simulation cluster run are prepared; replicated results are pending | [12](#e12), [20](#e20), [21](#e21) |
+| Why is late (90+ day) VE underestimated in the waning scenario? | In 20 random-vaccination replicates at seven-day censoring, weekly adjustment reduces mean late error from −12.9 to −7.5 points. Residual bias and low coverage remain; censoring and delay need further checks | [14](#e14), [18](#e18) |
 | How sensitive is the calendar model to priors and daily versus weekly effects? | Tested eight settings on each dataset; time-band VE averages change modestly. Weekly reference retained as the primary candidate for replicated validation | [15](#e15) |
 | Do unreported (immune) infections in the risk set bias VE? | No detectable effect | [8](#e08) |
-| Does the FoI offset improve precision? | Not in this simulation once calendar time is adjusted for | [9](#e09) |
-| Does using HERMES's true contact structure instead of POLYMOD change VE(t)? | No. It describes who gets infected much better, but VE estimates and their precision are unchanged | [10](#e10) |
+| Does the FoI offset improve precision? | Little consistent log-HR precision gain in the screen or weekly Bayesian comparison. Bayesian paired posterior SD ratios are 0.980–1.025 across tested bands/settings | [9](#e09), [16](#e16), [17](#e17) |
+| Does using HERMES's true contact structure instead of POLYMOD change VE(t)? | Both reduce late mean error under targeted waning in the Bayesian comparison; POLYMOD gives a larger change here. Neither is established as generally best | [10](#e10), [17](#e17) |
 | Does HERMES vaccinate people who were already infected, and does it matter? | Yes: about 12% of vaccinations go to recovered people, and 1% to infectious people. **Decided 2026-11-26**: keep HERMES as is (realistic) and censor in the analysis | [11](#e11), [12](#e12) |
-| How should people infected before vaccination be censored? | They are 19% (waning) and 31% (no waning) of cases among vaccinated people, and cause most of the underestimate at days 7–29. Censoring anyone reported within 7 days of vaccination removes most of that bias using observed dates only. VE for days 1–7 is then not estimable | [12](#e12) |
-| When should the FoI help? | **Open**: probably only when exposure differs between vaccinated and unvaccinated people (e.g. vaccination targeted by age). Needs a scenario that tests this | [10](#e10) |
-| Is the remaining late bias real or chance? | **Open**: needs replicate simulations | — |
-| Is a frailty term needed? | **Open**: decide after replicate simulations | — |
+| How should people infected before vaccination be censored? | MF-05 complete: seven days catches about 91% of prior-origin reports and loses fewer genuine cases than fourteen days. Keep seven days as reference, fourteen as sensitivity; use day15+ for comparisons. Infection-based censoring does not resolve residual model bias | [12](#e12), [18](#e18), [19](#e19) |
+| When should the FoI help? | The 20-seed weekly Bayesian comparison supports less late bias under oldest-first vaccination with waning. Random/no-waning settings show no clear accuracy benefit; wider robustness remains open | [16](#e16), [17](#e17) |
+| Is the remaining late bias real or chance? | Both targeted and random repeated-simulation comparisons show negative mean late error. Weekly adjustment improves random-scenario recovery, but uncertainty across 20 seeds is substantial and several periods have low coverage | [17](#e17), [18](#e18) |
+| Is a frailty term needed? | **Open**: MF-04/MF-05 comparisons are complete for the specified design; examine reporting delay and other model mismatch before deciding | [18](#e18), [19](#e19) |
 | What value of `theta` (infectiousness of vaccinated cases) should the case-study analysis use? | **Open**: the workshop text said 0.5, its code used 1, the package default is 0 | [1](#e01), [6](#e06) |
 | Should the HERMES reporting-seed bug be reported upstream? | **Open**: affects reproducibility of all HERMES case-study data | [4](#e04) |
 
@@ -46,19 +46,37 @@ temporary folder).
 The standard analysis censors people reported within 7 days of vaccination
 (entry 12). A weekly calendar-transmission model is now implemented and
 compared with the constant-transmission model (entry 14). Prior and
-calendar-resolution checks are complete (entry 15); the weekly reference
-is the primary calendar candidate for repeated-simulation validation.
+calendar-resolution checks are complete (entry 15). The specified
+constant-versus-weekly validation is complete on 40 saved random,
+single-dose simulations at three censoring windows (entry 18). All 240
+fits passed; weekly adjustment improves late recovery in this design,
+while residual bias and low coverage remain.
+Infection histories and both infection-based censoring comparisons are
+complete (entry 19): MF-05 retains seven days as reference and fourteen
+days as sensitivity. Infection-based censoring also leaves residual error.
+The specified 20-seed MF-06 Poisson/Bayesian comparison is complete
+(entries 16–17); broader validation remains below.
+The MF-08 oracle-date benchmark is complete (entry 20): true dates improve
+second-week recovery but do not validate the first week or remove later
+bias consistently. A latent-date/reporting-window extension and its full
+40-simulation Slurm comparison are prepared (entry 21); repeated results
+are pending. MF-08 remains in progress for a validated usable extension.
 
-1. Run 20–50 replicate HERMES simulations per scenario to measure bias and
-   interval coverage, rather than judging from one realisation. Include the
-   choice of censoring window; use the MF-03 working specification and
-   retain initial-mean-zero and matched-daily sensitivity arms.
-2. Simulate a scenario where vaccination is targeted (e.g. by age, oldest
-   first), so vaccinated and unvaccinated people face different exposure,
-   and test whether the FoI then improves bias or precision.
-3. Revisit frailty after replicated calendar-model validation.
-4. Extend the method to account for the delay between infection and
-   reporting.
+1. Run the prepared MF-08 latent-date/window comparison on Slurm, check
+   diagnostics and paired results against its new true-date controls and
+   the earlier benchmarks, then reassess first-week calibration. The new
+   likelihood also changes survival/ascertainment modelling. Subsequently
+   test unknown or misspecified delays and reporting probabilities and
+   remaining FoI approximation; true dates alone did not remove mismatch.
+2. Broaden MF-04 beyond this 20-seed-per-scenario design, including the
+   initial-mean-zero and matched-daily prior/bin sensitivities and other
+   data-generating scenarios.
+3. Extend the completed MF-06 comparison with age-calibration-prior
+   sensitivity, more seeds and a rollout with better age/time overlap.
+   Check censoring/reporting-delay sensitivity. The weekly Bayesian
+   comparison supports a bias benefit under targeted waning; other tested
+   settings show no clear benefit.
+4. Revisit frailty after these censoring and reporting-delay checks.
 
 See the [handover notes](handover.html) for how to do each of these.
 
@@ -81,6 +99,11 @@ See the [handover notes](handover.html) for how to do each of these.
 | 2026-12-07 | [13. Reproduction of the current standard model fits (MF-01)](#e13) |
 | 2026-12-07 | [14. Weekly calendar-time transmission model and paired comparison (MF-02)](#e14) |
 | 2026-12-07 | [15. Prior sensitivity and daily versus weekly calendar effects (MF-03)](#e15) |
+| 2026-12-07 | [16. Oldest-first vaccination and random control: replicated FoI screen (MF-06)](#e16) |
+| 2026-12-07 | [17. Weekly Bayesian confirmation on the MF-06 simulations](#e17) |
+| 2026-12-13 | [18. Repeated constant/weekly validation and censoring sensitivity (MF-04/MF-05)](#e18) |
+| 2026-12-13 | [19. Infection histories and completion of the censoring comparison (MF-05)](#e19) |
+| 2026-12-13 | [20. Oracle infection dates versus reporting dates (MF-08)](#e20) |
 
 ---
 
@@ -1308,6 +1331,889 @@ the remaining late error or uncertainty. The next task is MF-04:
 replicate simulations to evaluate bias and interval coverage, including
 censoring-window sensitivity. No new package-wide model default has
 been adopted from these two example outbreaks.
+
+---
+
+## 16. 2026-12-07 — Oldest-first vaccination and random control: replicated FoI screen (MF-06) {#e16}
+
+**Question.** Does FoI add information beyond age and calendar-day
+adjustment when vaccination is targeted towards older people?
+
+**Design.** Twenty paired seeds (`2026 + 1000 * (0:19)`) in each of two
+VE scenarios (waning to 0.1 and no waning at 0.8), with oldest-first and
+random vaccination: 80 datasets. The population, initial epidemic and
+vaccination schedule are paired within seed; transmission after the
+campaign starts can differ. Seed spacing avoids overlap between
+replicates' `seed + round` streams. Use the original 10,000-person,
+180-day scenario and 16 rounds of vaccinating 3% of the remaining
+eligible pool. Ties in age are randomised.
+
+Both policies use one dose per person. First doses can still go to
+infectious/recovered people. This prevents previously vaccinated people
+who recover from being selected again and having their vaccination dates
+reset. The legacy default is unchanged and exactly reproduces both
+packaged datasets. The isolated HERMES clone is based on
+`8b1186484f357f00cddd9350867ee5aa237fcbe0`; the locally committed policy
+extension is `e6c7608b04858d9670711c1a218a777813a68069`. The patch is
+archived with the results; nothing was pushed upstream.
+
+**Models and target.** Follow the handover's fast Poisson screen before
+Stan: daily fixed effects, the five package age groups and common
+time-since-vaccination bands, with HERMES-derived FoI, POLYMOD FoI or no
+FoI. All other model terms and analysis cells are the same. Only
+nonseparable age-by-time variation in FoI can add information after these
+adjustments. This tests FoI's incremental value; it does not fit the MF-03
+weekly Bayesian model or assess omitting age calibration in FoI models.
+
+Keep seven-day report-based censoring; report days 8–13, 14–29, 30–44,
+45–59, 60–89, 90–119 and 120+. FoI uses the full population's reports
+before censoring with the existing duration/shift/lag assumptions. The
+reference is the vaccinated-person-day-weighted true VE in each band.
+Reporting delay and band averaging also contribute to mean estimation
+error. Intervals are 90% Poisson Wald intervals, conditional on FoI.
+Zero-event bands have a boundary HR=0 maximum, so finite log-HR estimates
+are left undefined and counted explicitly. Event-free days are omitted
+under saturated daily baselines. No seeds are replaced for small outbreaks.
+
+**Reproduction and saved evidence.** The main script is
+`dev/checks/2026-12-07_10_targeted_vaccination.R`, with `_overlap.R`,
+`_report.R` and `_test.R` companions. Methods, setup instructions,
+per-seed estimates, summary tables, paired contrasts, policy/overlap
+audits, provenance and checks are in
+`dev/checks/results/2026-12-07_10_targeted_vaccination/`. Full simulation
+tables and restartable checkpoints remain in the ignored local
+`dev/results/2026-12-07_10_targeted_vaccination/` directory. The original
+packaged datasets and reference fits are preserved.
+
+**Results.** Completed 240 fits without warnings or convergence failures.
+There were 22 zero-event dataset/band combinations (66 undefined estimates
+across the three models); all seeds are retained in the records.
+Vaccination and pairing audits passed for all 1,280 campaign rounds and
+40 within-scenario policy pairs. Exact-mean recovery, zero-event handling
+and invariance to separable age/day offsets passed the focused checks.
+
+Mean vaccination age was 65.2 under targeting versus 40.4 under random
+vaccination. HERMES exposure relative to unvaccinated people on the same
+calendar days was 0.42 (waning) / 0.39 (no waning) under targeting versus
+about 0.82 under random vaccination, before age adjustment. The intended
+exposure difference is present. Practical overlap (at least 20 people per
+vaccination status and 5–95% vaccinated within age/day) supports about
+36% of targeted vaccinated follow-up versus 99.7% under random vaccination.
+About 64% of targeted follow-up is in strata over 95% vaccinated, so the
+comparison relies substantially on model assumptions across strata.
+
+```{r, fig.alt = "Mean recipient age falls round by round under oldest-first vaccination and stays near 40 under random vaccination, in both VE scenarios."}
+fig("2026-12-07_10_campaign.png")
+```
+
+Mean late error (estimate minus band-average true VE), in percentage points:
+
+| Scenario | Vaccination | Seeds with both late bands estimable | No FoI | HERMES FoI | POLYMOD FoI |
+|---|---|---:|---:|---:|---:|
+| Waning | Oldest first | 18/20 | −40.6 | −21.9 | −14.3 |
+| Waning | Random | 19/20 | −9.6 | −9.8 | −9.8 |
+| No waning | Oldest first | 17/20 | −14.0 | −12.6 | −13.4 |
+| No waning | Random | 14/20 | −2.3 | −2.4 | −2.4 |
+
+This summary uses vaccinated person-time weights across days 90–119 and
+120+ within each seed. It is conditional on both bands being estimable;
+all band-specific denominators are saved in the tables. In targeted waning,
+paired late error improved towards zero by 18.7 points with HERMES
+(Monte Carlo SE 5.1) and 26.4 with POLYMOD (SE 6.7). Mean absolute late
+error fell by 16.0 / 22.6 points (MCSE 5.6 / 7.3). These are encouraging
+pilot results. The no-waning targeted changes were smaller and uncertain;
+random-vaccination bandwise mean errors changed by less than 0.3 points.
+POLYMOD's larger change here does not establish its general superiority.
+
+```{r, fig.alt = "Mean VE errors across 20 seeds show a late improvement with FoI under oldest-first vaccination and waning; random-vaccination estimates nearly overlap. Monte Carlo error bars are wide late."}
+fig("2026-12-07_10_bias.png")
+```
+
+**Precision and coverage.** Mean paired log-HR SE ratios are 0.9948–1.0006,
+so there is little extra precision on that scale. Median paired VE interval
+widths under targeted waning are about 12% smaller with HERMES after day
+90 and 18–21% smaller with POLYMOD. Much of that change accompanies less
+negative point estimates, rather than more information about log-HR.
+
+```{r, fig.alt = "Median paired VE interval widths are nearly unchanged under random vaccination and lower under targeted waning, particularly late. This does not imply the same gain in log hazard ratio precision."}
+fig("2026-12-07_10_precision.png")
+```
+
+In targeted waning, 90% interval coverage at days 90–119 increases from
+12/20 without FoI to 15/20 with HERMES and 16/20 with POLYMOD; at 120+
+it changes from 10/18 to 14/18 and 15/18. Coverage estimates are coarse:
+for example, the Wilson 95% interval for HERMES's 15/20 is 53–89%.
+All models retain substantial early error at days 8–13 (about −48 to
+−62 points across settings), despite seven-day censoring. This run does
+not establish the cause of that error. Small late event counts, reporting
+delay, band averaging and limited overlap constrain interpretation.
+
+```{r, fig.alt = "Coverage of 90% intervals remains poor early and improves late under targeted waning with FoI. Coverage is conditional on estimable bands and uncertain with only 20 seeds."}
+fig("2026-12-07_10_coverage.png")
+```
+
+**Conclusion and next steps.** The initial MF-06 screen is complete;
+MF-06 remains in progress. Under oldest-first vaccination with waning,
+FoI reduced late mean error beyond age/day adjustment in this experiment.
+There is little log-HR precision gain, and random-vaccination results
+barely change. Confirm the signal with the weekly Bayesian calendar
+model, more seeds and a less extreme rollout with better age/time overlap.
+Examine censoring and reporting-delay sensitivity alongside MF-05. No
+package default is changed from this initial screen.
+
+---
+
+## 17. 2026-12-07 — Weekly Bayesian confirmation on the MF-06 simulations {#e17}
+
+**Question.** Does the initial targeted-vaccination FoI result persist
+with the weekly Bayesian calendar model and age-adjusted no-FoI benchmark?
+
+**Design and methods.** Reuse all 80 simulations from entry 16: 20 paired
+seeds, oldest-first/random vaccination and waning/no-waning VE. No seeds
+or outbreaks are replaced. Input audits match the screen's case counts,
+person-time and band-average truth. Fit three arms per dataset (240 fits):
+no FoI, HERMES FoI and POLYMOD FoI, with the same five age groups and
+weekly calendar/daily VE random walks in every arm.
+
+Retain the MF-03 VE and calendar priors and four-chain sampling settings.
+Add exchangeable age effects constrained to sum to zero, with marginal
+Normal(0, 2²) priors. The overall log-baseline prior remains Normal(0, 2)
+in each arm's offset units. Initial runs use 1,000 warm-up and 1,000
+sampling iterations, `adapt_delta = 0.995` and maximum treedepth 12.
+Failed numerical checks trigger longer runs of the same model/data;
+all attempts are retained. Require R-hat below 1.01, bulk/tail ESS at least
+400, no divergences/treedepth hits and E-BFMI at least 0.3.
+
+Use the full seven-day-censored analysis cells, including event-free days
+and days 1–7, as in MF-03; interpret days 8 onward. Form band summaries
+by averaging VE within each posterior draw using vaccinated person-time,
+then taking its median and 90% interval. The primary comparison includes
+all numerically reliable seeds, including zero-case periods. A secondary
+late comparison requires cases in both late bands, matching the earlier
+screen's estimability rule. Repeated-seed summaries include Monte Carlo
+uncertainty and Wilson intervals for coverage. FoI/no-FoI contrasts and
+differences between vaccination policies are paired by simulation seed.
+
+For speed, the Poisson likelihood is factored by calendar week and day
+since vaccination, retaining age-specific exposure sums. This is exact up
+to parameter-independent constants: 240 preflight checks against the full
+cell likelihood agree within 1.5 × 10⁻¹⁰. Age-prior constraints and
+draw-level band summaries also pass. Compiler optimisation changes
+execution but not the model; settings and source/binary hashes are saved.
+
+**Interpretation limits.** A weekly baseline absorbs less daily FoI
+variation than the screen's unrestricted daily baselines. Common priors
+on age calibration and the baseline also act in each arm's offset units,
+implying different priors on total age risk/hazard. Thus this is a
+comparison of specified Bayesian models, rather than an isolated test of
+prior-free age/time information. Limited overlap, reconstructed FoI,
+reporting delay and censoring remain relevant.
+
+**Reproduction.** See
+`dev/checks/2026-12-07_11_bayesian_targeted.R`, its `_test.R` and
+`_report.R` companions, `dev/checks/models/ve_calendar_age.stan`, and
+`dev/checks/results/2026-12-07_11_bayesian_targeted/README.md`. Large
+posterior draws and attempt records remain under the ignored local
+`dev/results/2026-12-07_11_bayesian_targeted/` directory. No package model
+default, packaged dataset or reference fit is changed.
+
+**Numerical results.** All 240 final fits passed. Of these, 220 passed on
+the first attempt, 12 on the second and eight on the third, giving 268
+retained attempt records. Maximum final R-hat was 1.00996, minimum bulk
+ESS 442, minimum tail ESS 583 and minimum E-BFMI 0.654. There were no
+retained divergences or treedepth hits. Selected worst-diagnostic traces
+were inspected and showed overlapping chains without sustained drift.
+
+**VE recovery.** Mean error for the combined day-90+ VE summary, in
+percentage points, includes all 20 seeds in each setting:
+
+| Scenario | Vaccination | No FoI | HERMES FoI | POLYMOD FoI |
+|---|---|---:|---:|---:|
+| Waning | Oldest first | −25.6 | −18.2 | −11.1 |
+| Waning | Random | −3.4 | −7.2 | −7.4 |
+| No waning | Oldest first | −7.5 | −8.5 | −9.6 |
+| No waning | Random | −1.3 | −3.1 | −3.1 |
+
+In targeted waning, paired changes towards zero were +7.4 points with
+HERMES (Monte Carlo SE 1.9) and +14.5 with POLYMOD (SE 3.2). Mean
+absolute late error fell by 7.1 / 13.4 points (MCSE 1.9 / 3.4). The
+seed-paired extra absolute-error benefit over random vaccination was
+7.8 / 13.9 points (MCSE 2.1 / 3.5), supporting a benefit specific to
+targeting in this VE scenario. Residual underestimation remains.
+
+On the same 18 targeted-waning seeds with cases in both late bands,
+Bayesian errors were −25.3 / −17.8 / −10.6 points. Screen errors on
+those seeds were −40.6 / −21.9 / −14.3 (no FoI / HERMES / POLYMOD).
+Thus the Bayesian comparison supports the direction with smaller gains;
+the result persists in the case-supported subset. The random and
+no-waning settings show no clear absolute-error benefit, and mean late
+errors are slightly more negative with FoI there.
+
+```{r, fig.alt = "Panels A–D show weekly Bayesian VE error under waning or no waning and oldest-first or random vaccination. The largest FoI bias improvement is late under oldest-first vaccination with waning."}
+fig("2026-12-07_11_bias.png")
+```
+
+**Precision and coverage.** Under targeted waning, coverage of the
+combined late 90% interval was 13/20 without FoI, 17/20 with HERMES and
+18/20 with POLYMOD. Wilson 95% intervals for those coverage estimates
+were 43–82%, 64–95% and 70–97%. Coverage is imprecisely estimated with
+20 seeds, and early undercoverage persists.
+
+Median paired late VE interval widths were 5.0% smaller with HERMES and
+12.3% smaller with POLYMOD in targeted waning, while geometric mean
+posterior SD ratios for log-HR were 1.002 / 0.988. Across all tested
+bands/settings those SD ratios were 0.980–1.025. The main signal is
+reduced bias, with little consistent gain in log-HR precision. Changes in
+VE interval width also accompany the changed point estimates.
+
+```{r, fig.alt = "Panels A–D show FoI versus no-FoI posterior SD ratios close to one across vaccination-time bands, with Monte Carlo intervals. Precision gains are small."}
+fig("2026-12-07_11_precision.png")
+```
+
+```{r, fig.alt = "Panels A–D show Bayesian 90% interval coverage with Wilson uncertainty across 20 seeds. Targeted-waning late coverage improves with FoI, while early undercoverage remains."}
+fig("2026-12-07_11_coverage.png")
+```
+
+**Case fit and weak information.** Weekly in-sample case-count RMSE
+favoured no FoI in all four settings. In targeted waning it was 2.56
+cases without FoI versus 3.98 / 3.93 with HERMES / POLYMOD. These
+expected-mean checks do not determine which model recovers the known VE
+better. Mean VE errors at days 8–13 still range from about −9 to −23
+points across settings/models.
+
+Random seed 12026 provides a concrete weak-information example: waning
+and no-waning runs have identical Stan inputs, person-time and retained
+case counts (64 cases, one vaccinated, none vaccinated after day 90),
+despite their different late truths. Late posteriors from this realisation
+depend strongly on model assumptions and priors. Both runs remain in the
+primary comparison. The poor age/time overlap recorded in entry 16 also
+remains, since the same simulations and risk sets are used.
+
+**Conclusion.** The specified 20-seed MF-06 comparison is complete. The
+weekly Bayesian models support a late-bias benefit from FoI under
+oldest-first vaccination with waning; the other tested settings show no
+clear accuracy benefit. There is little consistent precision gain and
+substantial residual error. These results concern the stated priors,
+offsets and rollout. Age-prior sensitivity, better-overlap rollouts, more
+seeds and censoring/reporting-delay checks remain follow-ups before wider
+adoption. The package default is unchanged; MF-04's separate replicated
+current-versus-calendar comparison is still outstanding.
+
+---
+
+## 18. 2026-12-13 — Repeated constant/weekly validation and censoring sensitivity (MF-04/MF-05) {#e18}
+
+**Question.** Does weekly calendar adjustment improve bias, coverage or
+precision across repeated random-vaccination simulations, and how does
+the observed-report censoring window affect the result?
+
+**Design fixed before fitting.** Reuse the 40 saved MF-06 random,
+single-dose simulations: 20 seeds (`2026 + 1000*(0:19)`) each with waning
+and no-waning VE. Fit each with constant or weekly transmission scaling
+and 0-, 7- or 14-day censoring: **240 fits**. Keep the POLYMOD FoI in both
+models, reconstructed once from all reported cases before censoring
+(duration 7, reporting shift 2, lag 1, theta 0). This is the original
+package constant-versus-calendar comparison, **without the extra age
+calibration coefficients** in entry 17. The MF-06 fits cannot substitute
+for these fits.
+
+Carry forward the MF-03 priors: initial log-HR Normal(−1, 1), half-normal
+SD scales 0.5 for the daily VE and weekly calendar walks, log baseline
+Normal(0, 2), and a sum-to-zero calendar effect. The primary model
+comparison uses seven-day censoring. Neither package defaults nor the
+packaged reference fit is changed.
+
+**Censoring and interpretation.** For window k, censor a person's
+follow-up at vaccination if reported 1–k days afterwards **and by the
+180-day study end**. The last condition prevents the 14-day arm using
+reports from beyond observation. All 40 seven-day input audits reproduce
+the MF-06 random-control reference counts. All unvaccinated cells and all
+vaccinated cells from day 15 are identical across windows, including
+cases, person-time and FoI. People whose follow-up changes have exited
+through reporting before day 15 anyway. Differences in later estimates
+therefore propagate through the joint model and smoothing; later case
+counts and the weighted truth do not change between censoring windows.
+
+Primary cross-window scoring starts at **day 15**. Save six disjoint bands
+(15–29, 30–44, 45–59, 60–89, 90–119, 120+) and combined 15+/90+ summaries.
+Also save days 1–7 and 8–14 with explicit support flags; exclude each
+window's first k days from scoring. The saved observation tables do not
+retain the infection histories needed for MF-05's separate infection-truth
+arm, which remains pending.
+
+**Computation and validation.** Use an exactly factored Poisson likelihood:
+sum person-time × FoI into calendar-by-vaccination-day exposure matrices,
+with separate event-count margins. This preserves the package models'
+parameter-dependent likelihood and priors while avoiding repeated
+calculations over all age/day cells. Preflight checks compare against the
+original cells in 240 random-parameter tests (maximum absolute difference
+1.10 × 10^-10^), including ordinary and sparse outbreaks and all windows.
+Additional checks cover censoring boundaries, draw-level weighted
+posterior summaries, identical common-support data, bundle relocation
+and rejection of changed inputs. Per-fit input/code hashes are checked
+again before reporting.
+
+Use four chains and initially 1,000 warm-up plus 1,000 retained iterations,
+delta 0.995/depth 12. Prespecified numerical retries use 2,000/1,000,
+delta 0.999/depth 13, then 2,000/2,000, delta 0.999/depth 14. Require
+R-hat <1.01, bulk/tail ESS ≥400, no retained divergences/depth hits and
+minimum E-BFMI ≥0.3. Keep all attempts and report final failures explicitly.
+Posterior intervals are computed from **draw-level person-time-weighted
+band VE**, rather than averages of daily interval limits. Summaries give
+bias with Monte Carlo SE, RMSE, 90% interval coverage with Wilson 95%
+intervals, interval width and case counts. Model and censoring contrasts
+are paired within simulation. Zero-event periods remain in the Bayesian
+analysis and are flagged as weakly informed.
+
+**Completed fits.** All **240/240 fits** passed final checks: maximum
+R-hat 1.009945, minimum bulk/tail ESS 422.7/417.5, minimum E-BFMI 0.662,
+zero retained divergences or treedepth hits. Of 240 fits, 227 passed their
+first attempt, ten their second and three their third. All attempts are
+saved. Worst-R-hat traces in each scenario/model group were inspected.
+The 24-fit pilot included ordinary and sparse seeds (2026 and 12026);
+the full grid then finished locally. The self-contained Slurm transfer
+bundle passed preflight after extraction to a separate directory.
+Scheduler dependencies were checked with a mock scheduler; no cluster
+jobs were submitted. All report denominator/target checks passed,
+including rejection of a deliberately mismatched fit-summary input hash.
+
+**MF-04 results: seven-day censoring, day 90 onward.** Errors, Monte
+Carlo SEs and interval widths are percentage points. Each setting has
+20 simulations; coverage refers to the 90% interval for the combined
+person-time-weighted late VE, rather than to daily coverage within a curve.
+
+| Scenario | Error: constant / weekly | Paired error change (MC SE) | Coverage: constant / weekly | Median width: constant / weekly |
+|---|---:|---:|---:|---:|
+| Waning | −12.9 / −7.5 | +5.40 (0.71) | 11/20 / 16/20 | 39.6 / 38.4 |
+| No waning | −5.8 / −3.4 | +2.45 (0.42) | 17/20 / 17/20 | 26.8 / 23.5 |
+
+Individual late mean-error Monte Carlo SEs are 4.3/4.1 points with waning
+and 1.6/1.5 without waning. Weekly adjustment also reduces mean absolute
+error by 3.89 (SE 0.90) / 1.78 (0.56) points and RMSE from 22.8 to 19.5 /
+9.2 to 7.3 points. Median paired width ratios are 0.978 / 0.893.
+Coverage uncertainty remains substantial: Wilson 95% intervals are
+58–92% for 16/20 and 64–95% for 17/20.
+
+Recovery remains poor in several periods. For the combined **day-15-onward**
+estimate, mean errors are −11.5/−9.2 with waning and −9.7/−8.3 without
+waning (constant/weekly), with coverage only 4/20 / 9/20 and 3/20 / 4/20.
+Day 15–29 coverage is 5/20 with waning and 3/20 without waning in both
+models. Thus stable numerical fits do not imply calibrated intervals.
+
+Median late vaccinated cases are 54 (range 0–124) with waning and
+8.5 (0–21) without waning. One simulation per scenario has no late cases;
+six no-waning simulations have none from day 120. Keep these periods in
+the primary Bayesian summaries and flag them as weakly informed. The
+weekly late-bias benefit persists on the 19 simulations per scenario with
+late cases: errors −16.0/−10.3 with waning and −5.6/−3.0 without waning.
+
+```{r, fig.alt = "Panels A to F compare constant and weekly VE errors across six time bands for waning and no-waning simulations and all three censoring windows. Weekly adjustment reduces later underestimation, while early negative bias remains."}
+fig("2026-12-13_12_bias.png")
+```
+
+```{r, fig.alt = "Panels A to F show coverage of 90 percent intervals with Wilson uncertainty across 20 seeds. Early coverage is low; fourteen-day censoring improves the first supported band but does not restore calibration in all periods."}
+fig("2026-12-13_12_coverage.png")
+```
+
+**MF-05 results: common day-15-onward target.**
+
+| Scenario | Model | Error: 0 days | Error: 7 days | Error: 14 days | Coverage: 0 / 7 / 14 days |
+|---|---|---:|---:|---:|---|
+| Waning | Constant | −14.0 | −11.5 | −9.2 | 3 / 4 / 8 of 20 |
+| Waning | Weekly | −11.7 | −9.2 | −6.9 | 4 / 9 / 10 of 20 |
+| No waning | Constant | −11.9 | −9.7 | −7.4 | 3 / 3 / 8 of 20 |
+| No waning | Weekly | −10.5 | −8.3 | −6.1 | 3 / 4 / 11 of 20 |
+
+Fourteen versus seven days changes mean error by +2.27 (MC SE 0.25) /
++2.33 (0.18) points with waning and +2.27 (0.18) / +2.20 (0.18) without
+waning (constant/weekly). Coverage improves but remains below 90%.
+Additional late improvement is small and inconsistent: weekly day-90-onward
+errors under 0/7/14 days are −8.0/−7.5/−7.9 with waning and −5.3/−3.4/−3.3
+without waning. Fourteen versus seven days changes these by −0.38
+(SE 0.19) / +0.08 (0.30) points.
+
+Median numbers censored rise from 25 to 57.5 with waning and 24.5 to 47.5
+without waning (7 → 14 days). Because all day-15-onward data and weights
+are identical across windows, the later changes reflect the joint fit and
+smoothing. The saved observations cannot identify how many additionally
+removed cases were infected before vaccination or genuinely afterwards.
+
+```{r, fig.alt = "Panels A to F show median 90 percent interval widths across all three censoring windows. Weekly widths are similar or narrower, with wide uncertainty at late times."}
+fig("2026-12-13_12_width.png")
+```
+
+```{r, fig.alt = "Panels A to D show retained chains for the worst final R-hat fit in each scenario and model group. All final fits pass the specified R-hat and effective-sample-size thresholds."}
+fig("2026-12-13_12_traces.png")
+```
+
+**Decision and remaining work.** MF-04 is complete for this specified
+random-vaccination design: weekly adjustment improves late recovery in
+both scenarios, while residual bias and low coverage remain. This is not
+general validation of an unbiased, calibrated estimator. Keep package
+defaults unchanged. MF-05's requested three-window experiment is complete;
+retain seven days as the reference for continuity and fourteen days as
+sensitivity, rather than declaring either window optimal. Recover or
+regenerate infection histories to quantify the censoring trade-off, then
+investigate reporting delay before adopting a final rule. MF-05 remains
+open for that work. Broader simulation designs and prior sensitivity are
+also follow-ups. The packaged reference fit's MD5 is unchanged:
+`6aedff72d4c4a79e5fba8734e71e4e29`.
+
+**Files.** [Protocol and run instructions](../../dev/checks/results/2026-12-13_12_mf04_mf05/README.md),
+[runner](../../dev/checks/2026-12-13_12_mf04_mf05.R),
+[reporter](../../dev/checks/2026-12-13_12_mf04_mf05_report.R),
+[preflight checks](../../dev/checks/2026-12-13_12_mf04_mf05_test.R),
+[group summaries](../../dev/checks/results/2026-12-13_12_mf04_mf05/summary.csv),
+[paired model contrasts](../../dev/checks/results/2026-12-13_12_mf04_mf05/model_contrasts.csv),
+[paired censoring contrasts](../../dev/checks/results/2026-12-13_12_mf04_mf05/censor_contrasts.csv),
+[diagnostics and retries](../../dev/checks/results/2026-12-13_12_mf04_mf05/attempts.csv), and
+[optional Slurm bundle](../../dev/checks/results/2026-12-13_12_mf04_mf05/mf04-mf05-slurm.tar.gz).
+
+---
+
+## 19. 2026-12-13 — Infection histories and completion of the censoring comparison (MF-05) {#e19}
+
+**Question.** How closely do the 0-, 7- and 14-day report-based rules
+identify infections acquired before vaccination, and how do their fits
+compare with infection-history-based censoring on the same 40 simulations?
+
+**Exact history recovery.** Replay all 20 seeds in each random,
+single-dose waning/no-waning scenario using the exact MF-06 simulator
+source. Deterministic observers record every infection, symptom indicator
+and onset without consuming random numbers. All 40 replays exactly match
+the saved demographic, vaccination, reporting, parameter and study-end
+records and initial-population checksums. Infection dates agree with the
+stored pre-vaccination states and final records. Compact event histories
+and per-person truth are retained; large simulator matrices are removed
+only after these checks pass.
+
+**Why two infection-based rules?** The archived simulator resets vaccinated
+infectious/recovered people to its susceptible-with-vaccine state,
+permitting reinfection. A later infection can overwrite the final stored
+infection date; an asymptomatic reinfection can leave an earlier symptom
+onset unchanged. Retain every event and attribute each report to the last
+symptomatic infection that supplied its stored onset. The original
+simulator behaviour is preserved, rather than changing the datasets.
+
+Across all 40 datasets, the recovered histories contain **82,845 infection
+events and 1,041 reinfected people**. There are 730 genuine post-vaccination
+reports among people also infected before vaccination. Using only the
+final infection date would misclassify the source of 34 observed
+vaccinated reports. The reporting process here creates the observed table
+from final stored symptom onsets; the oracle concerns those recorded
+reports, not every possible reported episode in a different simulator.
+
+Compare five rules: no censoring; reports within 7 or 14 days of vaccination
+and by study end; **prior-infection oracle**, censoring anyone infected by
+vaccination, including unreported infections; and **report-source oracle**,
+censoring only observed vaccinated cases whose report arose from infection
+by vaccination. Infection on the vaccination day is already present at the
+start of the next simulation chunk, so use infection day ≤ vaccination day.
+The first oracle reproduces the infection-state definition used in entry 12.
+The second isolates perfect classification of pre-vaccination-origin reports
+and retains genuine post-vaccination reports, including reinfections.
+
+**Fitting and common targets.** Reuse the 240 entry-18 fits and add 160
+fits for the two oracle arms (40 datasets × two models × two rules):
+400 fits in the combined report. Both constant and weekly models retain
+the full-population POLYMOD FoI, original priors and daily VE walk, with no
+extra age-calibration coefficients. Keep the four-chain settings, numerical
+retry plan and diagnostic thresholds from entry 18. Fixed uncensored
+reference person-time weights define every comparative VE target from day
+15 onward. Oracle likelihoods use their actual censored risk sets; actual
+person-time and case counts are reported separately. This avoids changing
+the true VE target when censoring changes later follow-up. Outcomes remain
+**reporting dates**; this comparison does not fit the planned delay extension.
+
+**Preflight.** All exact replay and classification audits pass. Synthetic
+checks cover reinfection with retained earlier onset, same-day vaccination
+boundaries, reports after study end and follow-up already ended before
+vaccination. Observers consume no random draws. There are 160 independent
+checks of the compact oracle likelihoods against full person-day cells,
+with maximum absolute difference 8.92 × 10^-11^. All 80 oracle inputs use
+identical reference weights/truth and audited case/person-time removal.
+The combined reporter rejects a fit with a deliberately altered input hash.
+
+**Completed fits and checks.** All **160 new fits passed**, giving
+**400 reliable fits** across all five rules. New fits have maximum
+R-hat 1.009620, minimum bulk/tail ESS 409.7/593.0, minimum E-BFMI 0.687,
+and zero retained divergences/treedepth hits. Of 160 new fits, 150 passed
+first attempts, eight second and two third. Across the combined 400,
+maximum R-hat is 1.009945 and minimum bulk/tail ESS 409.7/417.5.
+Worst-R-hat new-fit traces were inspected. All 20 seeds remain in every
+comparison. Full checks verify 3,200 comparative band estimates, common
+truth/weights, paired denominators and exported infection-to-report links.
+
+**Which cases do the rules remove?** Mean rates across 20 seeds, with
+Monte Carlo SEs in percentage points in parentheses:
+
+| Scenario | Rule | Prior-origin reports caught | Genuine post-vaccination reports discarded |
+|---|---|---:|---:|
+| Waning | 7 days | 90.5% (1.5) | 2.3% (0.3) |
+| Waning | 14 days | 100% (0) | 12.9% (1.0) |
+| Waning | All prior infections | 100% (0) | 8.5% (0.9) |
+| No waning | 7 days | 91.1% (1.4) | 5.1% (0.5) |
+| No waning | 14 days | 100% (0) | 25.0% (1.7) |
+| No waning | All prior infections | 100% (0) | 13.6% (1.3) |
+
+The report-source oracle catches 100% and discards 0% by construction;
+no censoring catches/discards 0%. Every seed has a nonzero denominator for
+both rates. Descriptively pooling counts across all 40 datasets, fourteen
+instead of seven days catches **84 additional prior-origin reports** while
+discarding **963 additional genuine post-vaccination reports**. Every
+report-source-oracle case is also selected by fourteen days, and all its
+additional cases are genuinely post-vaccination infections. The table's
+rates and uncertainties use simulations as replicates, not pooled people.
+
+```{r, fig.alt = "Panels A to D show mean case-classification rates across 20 seeds per scenario. Seven days catches about 91 percent of prior-origin reports. Fourteen days catches all in these datasets but discards far more genuine post-vaccination reports."}
+fig("2026-12-13_13_rule-performance.png")
+```
+
+**VE recovery on the common day-15-onward target.** Mean VE error in
+percentage points; every cell has 20 simulations:
+
+| Scenario / model | 0 days | 7 days | 14 days | Report-source oracle | All-prior oracle |
+|---|---:|---:|---:|---:|---:|
+| Waning / constant | −14.0 | −11.5 | −9.2 | −11.6 | −8.9 |
+| Waning / weekly | −11.7 | −9.2 | −6.9 | −9.2 | −6.9 |
+| No waning / constant | −11.9 | −9.7 | −7.4 | −9.9 | −8.3 |
+| No waning / weekly | −10.5 | −8.3 | −6.1 | −8.5 | −7.0 |
+
+In weekly models, the report-source oracle changes day-15-onward error
+relative to seven days by only **+0.03 points (MC SE 0.18)** with waning
+and **−0.22 (0.12)** without waning. Median paired interval-width ratios
+are 1.004/1.012. Late changes are +0.72 (0.56)/−0.18 (0.17) points.
+Removing all prior-origin reports while retaining genuine cases does
+not resolve the bias observed with seven-day censoring.
+
+Fourteen days raises weekly VE relative to the report-source oracle by
+**2.30 points (MC SE 0.27)** with waning and **2.41 (0.23)** without waning.
+The same prior-origin reports are removed under both rules. Their data
+difference consists of the extra genuine cases and their pre-report
+follow-up removed by fourteen days. Its closer mean estimate therefore
+accompanies extra outcome-based exclusions, rather than better
+classification of prior infections.
+
+The all-prior oracle improves weekly day-15-onward errors by +2.34 points
+(MC SE 0.39)/+1.25 (0.19) relative to seven days, but late changes differ
+in sign (+1.62/−0.81 points). It removes 730 genuine reinfection reports
+and changes later risk sets as well as removing prior-origin reports.
+It is a separate infection-state benchmark, not an automatically unbiased
+gold standard for the observed-report estimand.
+
+**Coverage and residual error.** Weekly report-source-oracle day-15-onward
+coverage is only **8/20 with waning and 4/20 without waning**; the all-prior
+oracle gives 12/20 and 7/20. Seven-day coverage is 9/20 and 4/20.
+Report-source-oracle mean late errors are −6.8 (MC SE 3.9)/−3.6 (1.4)
+points, with coverage 16/20 and 17/20. All-prior late errors are −5.9
+(3.9)/−4.2 (1.2), with the same coverage. For perspective, a 16/20 coverage
+estimate has Wilson 95% limits of about 58–92%. Days 15–29 remain strongly
+underestimated even with report-source truth: −15.3 points in both
+scenarios, with coverage 5/20 and 2/20. Censoring alone is insufficient.
+
+```{r, fig.alt = "Panels A to D compare VE bias under all five rules for constant and weekly models. Seven-day and report-source-oracle estimates are close; fourteen-day censoring raises early supported VE while removing additional genuine cases."}
+fig("2026-12-13_13_bias.png")
+```
+
+```{r, fig.alt = "Panels A to D show coverage of 90 percent intervals with Wilson uncertainty across 20 simulations. Several periods remain below nominal coverage under both infection-based rules."}
+fig("2026-12-13_13_coverage.png")
+```
+
+```{r, fig.alt = "Panels A to D show retained chains for the worst final R-hat new fit in each scenario and model group. All pass the prespecified numerical thresholds."}
+fig("2026-12-13_13_traces.png")
+```
+
+**Decision.** MF-05 is **complete for this 40-simulation comparison**.
+Keep **seven days as the reference and fourteen days as sensitivity**:
+seven days catches most prior-origin reports, retains more genuine cases
+and gives results close to the report-source oracle. Use **day 15 onward
+for cross-rule comparisons**, exclude each window's first k days, and
+report remaining bias rather than treating those periods as fully
+validated. Preserve both infection-based benchmarks for future checks.
+Investigate reporting delay and other model mismatch under MF-08; no
+single cause of the residual error is established here. Simulator
+reinfection behaviour and the 20-seed design limit generalisability.
+Package defaults and the original reference fits are unchanged.
+
+**Files.** [Protocol and run instructions](../../dev/checks/results/2026-12-13_13_infection_censoring/README.md),
+[replay runner](../../dev/checks/2026-12-13_13_infection_censoring.R),
+[analysis runner](../../dev/checks/2026-12-13_13_infection_censoring_analysis.R),
+[combined reporter](../../dev/checks/2026-12-13_13_infection_censoring_report.R), and
+[focused checks](../../dev/checks/2026-12-13_13_infection_censoring_test.R),
+[complete infection events](../../dev/checks/results/2026-12-13_13_infection_censoring/infection-events.csv.gz),
+[vaccinated-person report-source truth](../../dev/checks/results/2026-12-13_13_infection_censoring/vaccinated-truth.csv.gz),
+[rule summaries](../../dev/checks/results/2026-12-13_13_infection_censoring/rule-summary.csv),
+[VE summaries](../../dev/checks/results/2026-12-13_13_infection_censoring/summary.csv),
+[paired contrasts](../../dev/checks/results/2026-12-13_13_infection_censoring/contrasts-versus-report-oracle.csv),
+[interval-width figure](figures/2026-12-13_13_width.png), and
+[full validation log](../../dev/checks/results/2026-12-13_13_infection_censoring/final-report.log).
+
+---
+
+## 20. 2026-12-13 — Oracle infection dates versus reporting dates (MF-08) {#e20}
+
+**Question.** Does aligning the weekly model with known infection dates
+improve recovery of the generating infection-time VE(t), particularly in
+the first fortnight, and how much depends on the FoI reconstruction?
+
+**Matched-case design.** Use the same 40 random, single-dose simulations
+(20 seeds each for waning/no waning) and the verified MF-05 histories.
+Hold the outcome case IDs fixed to the **58,064 reports observed by day
+180**. True dates identify the specific infection that generated the stored
+report, including reinfections; final overwritten infection dates are not
+used. Moving endpoints back shortens total follow-up by **375,004
+person-days** and reclassifies **852** apparent vaccinated cases as
+unvaccinated infections. Mean delay across seeds is 6.45 days.
+
+Do not add unreported/asymptomatic infections or the **692 known infections
+reported after day 180**. Noncases retain the original report-based
+follow-up convention. This is a surveillance-conditioned oracle-date
+benchmark, not a fully observed first-infection/recurrent-event analysis.
+Right-truncation and other ascertainment effects remain.
+
+**Separate endpoint timing from FoI timing.** Fit all four combinations
+with the same weekly calendar model, daily VE random walk and MF-03 priors:
+
+| Arm | Outcome/follow-up endpoint | FoI dates |
+|---|---|---|
+| RR | Report | Report |
+| IR | True report-generating infection | Report |
+| RI | Report | True report-generating infection |
+| II | True report-generating infection | True report-generating infection |
+
+Retiming endpoints also updates follow-up and vaccination status at the
+event. RR versus IR holds the FoI fixed; RR versus RI holds endpoint data
+fixed; II aligns both clocks. Mixed-clock arms are diagnostics rather than
+candidate standard analyses. Both proxies use the same observed cases,
+POLYMOD contacts, seven-day infectiousness approximation, lag 1, theta 0
+and floor 1e-10. Report-dated prevalence retains the original shift of two
+days before reporting; infection-dated prevalence starts at the known
+infection date. This is not exact simulator infectiousness/contact truth.
+
+**Initial conditions and saved references.** Include the same ten known
+initial seed infections in both FoI proxies, contributing proxy prevalence
+on days 0–6. This adds infectious sources rather than outcome cases and
+affects FoI only on **calendar days 1–7**, before vaccination starts on day
+20. Refit RR to keep initial conditions identical across the four new
+arms. Reuse the original uncensored reporting fits as a seed-adjustment
+bridge, plus the original seven-day and report-source-oracle fits as
+practical references: **160 new fits plus 120 reused fits**. Original
+simulations, histories, fits and package defaults are preserved.
+
+**Targets and checks.** Use the original uncensored reporting-person-time
+weights for all comparative band targets, keeping actual endpoint-specific
+person-time and case counts separately. Score against the known
+**infection-time VE(t)**, so reported-date recovery errors include the
+estimand difference. Assess days 1–7 and 8–14 as well as later bands and
+combined 15+/90+ targets. Seven-day reporting censoring has no supported
+first-week estimate; its row is explicitly unscored. Known dates alone do
+not establish that first-week estimates are calibrated.
+
+Keep the four-chain settings, numerical retries and diagnostic thresholds
+from entries 18–19. Preflight verifies exact case IDs, correct event-time
+vaccination, follow-up reduction equal to summed delays, future-report
+exclusion, common weights and seed treatment, and exact unseeded RR input
+reproduction. In 160 independent likelihood checks against full cells,
+maximum absolute difference is 9.28 × 10^-11^. Per-fit input/code and
+reference-result hashes are checked before reporting; an altered fit hash
+is rejected.
+
+**Completed fits and checks.** All **160 new fits passed**, giving **280
+reliable fits** including the 120 saved references. New-fit maximum R-hat
+is 1.009624, minimum bulk/tail ESS 493.7/632.7, minimum E-BFMI 0.692,
+with zero retained divergences/treedepth hits. Of 160 fits, 153 passed
+first attempts, six second and one third. Worst-R-hat traces in all eight
+scenario/arm groups were inspected. Full checks verify 2,800 band records,
+20 paired seeds, common targets, first-week exclusion for original R7 and
+all exported case timings. All original simulations, histories, fits and
+package references remain unchanged.
+
+**Second-week recovery improves.** Mean VE error at **days 8–14**, in
+percentage points, using 20 simulations per setting:
+
+| Scenario | RR: reporting clocks | Original seven-day reporting | II: infection clocks | Coverage: R7 → II |
+|---|---:|---:|---:|---:|
+| Waning | −39.8 | −23.8 | −16.9 | 6/20 → 7/20 |
+| No waning | −43.9 | −25.0 | −11.0 | 9/20 → 13/20 |
+
+In the strictly matched-case factorial, II-minus-RR error changes are
+**+22.85 points (Monte Carlo SE 2.27)** with waning and **+32.89 (2.79)**
+without waning. Against the practical original seven-day reference, paired
+changes are **+6.89 (3.09)/+14.05 (4.28)** points; mean absolute error falls
+by 7.45 (SE 3.01)/15.44 (4.00). Median interval widths fall from 45.4 to
+29.9 and 49.9 to 32.4 points, with paired width ratios 0.683/0.678.
+II residual errors still have Monte Carlo SEs 2.25/2.18 points, and
+coverage remains below nominal 90%.
+
+The effect comes mainly from endpoint timing and associated risk sets.
+Changing only the FoI dates (RI versus RR) changes second-week mean error
+by +0.001/+0.12 points (MC SE 0.14/0.17). After retiming endpoints,
+II versus IR changes it by −0.07/−0.20 points (SE 0.09/0.12).
+The seed bridge changes first-week mean errors by −0.54/−0.80 and
+second-week errors by −0.52/−0.65 points, much smaller than the endpoint
+effects. The practical R7 comparison also changes censoring and retains
+the original FoI, so it is distinct from the main matched-case contrast.
+
+```{r, fig.alt = "Panels A and B compare all four combinations of outcome and FoI clocks. Retiming endpoints reduces large negative second-week errors; changing FoI dates alone has little effect. Later gains vary by band and scenario."}
+fig("2026-12-13_14_bias.png")
+```
+
+**The first week is not validated.** With both clocks aligned, II gives:
+
+| Scenario | Mean error (MC SE), points | Coverage | Median 90% width, points | RMSE: RR → II, points |
+|---|---:|---:|---:|---:|
+| Waning | −4.6 (4.9) | 17/20 | 50.9 | 14.7 → 21.6 |
+| No waning | −6.9 (5.6) | 14/20 | 55.7 | 21.1 → 25.2 |
+
+Wilson 95% limits for coverage are about 64–95% and 48–85%, respectively.
+Known dates permit a scored first-week estimate, but the intervals are
+wide and first-week accuracy does not improve consistently. One II seed
+per scenario has no first-week vaccinated cases and remains in the
+summaries. The original seven-day first-week posterior is explicitly
+unscored and unplotted.
+
+**Later results are mixed.** Against the original seven-day reporting fit:
+
+| Scenario / period | R7 mean error | II mean error | Coverage: R7 → II |
+|---|---:|---:|---:|
+| Waning / 15+ | −9.2 | −10.7 | 9/20 → 5/20 |
+| No waning / 15+ | −8.3 | −7.1 | 4/20 → 11/20 |
+| Waning / 90+ | −7.5 | −4.5 | 16/20 → 19/20 |
+| No waning / 90+ | −3.4 | −2.9 | 17/20 → 18/20 |
+
+Paired day-15-onward II-minus-R7 error changes are −1.51 points
+(MC SE 0.30)/+1.17 (0.34), respectively. A lower late mean error also need
+not improve individual-seed accuracy: relative to RR, waning late RMSE
+rises from 14.6 to 16.5 points. Retiming changes case counts within bands;
+II has median late vaccinated counts 41/7, including one zero-case seed
+per scenario. Seven no-waning seeds have no II cases after day 120.
+All 20 seeds remain included, with weakly informed periods flagged.
+
+```{r, fig.alt = "Panels A and B show mean VE curves against the known truth and original reporting references. Bands are Monte Carlo uncertainty for the mean across simulations, not posterior credible intervals. True dates improve the second week but leave substantial mismatch."}
+fig("2026-12-13_14_ve-curves.png")
+```
+
+```{r, fig.alt = "Panels A and B show coverage of 90 percent intervals with Wilson uncertainty across 20 seeds. Several periods remain below nominal coverage even with true infection dates."}
+fig("2026-12-13_14_coverage.png")
+```
+
+**Decision and remaining work.** This oracle-date benchmark is complete;
+**MF-08 remains in progress**. Endpoint timing explains part of the
+second-week recovery error, rather than all remaining model mismatch.
+Investigate the residual oracle-date error, including ascertainment/right
+truncation, the report-based noncase risk-set convention and FoI
+approximation. Develop and validate estimated or latent infection dates
+with reporting-window correction and propagated uncertainty, then reassess
+first-week support. Retain the current seven-day reporting reference and
+package defaults. This is a diagnostic using truth unavailable in real
+data, not a deployable delay extension or general first-week validation.
+
+**Files.** [Protocol and run instructions](../../dev/checks/results/2026-12-13_14_infection_dates/README.md),
+[runner](../../dev/checks/2026-12-13_14_infection_dates.R),
+[reporter](../../dev/checks/2026-12-13_14_infection_dates_report.R), and
+[focused checks](../../dev/checks/2026-12-13_14_infection_dates_test.R),
+[group summaries](../../dev/checks/results/2026-12-13_14_infection_dates/summary.csv),
+[paired contrasts](../../dev/checks/results/2026-12-13_14_infection_dates/contrasts.csv),
+[matched case timings](../../dev/checks/results/2026-12-13_14_infection_dates/matched-case-timings.csv.gz),
+[numerical checks](../../dev/checks/results/2026-12-13_14_infection_dates/diagnostics.csv),
+[interval widths](figures/2026-12-13_14_width.png),
+[trace checks](figures/2026-12-13_14_traces.png), and
+[full validation log](../../dev/checks/results/2026-12-13_14_infection_dates/final-report.log).
+
+---
+
+## 2026-12-13 — MF-08 estimated dates and reporting-window correction {#e21}
+
+**Request.** Continue MF-08 on the same 40 simulations, estimate infection
+dates with reporting-window correction, compare with the true-date
+benchmark and update the project checklist.
+
+**Implemented/prepared.** The new likelihood integrates infection dates
+through the known simulation delay kernel, carrying date uncertainty
+into VE(t). It uses the same 58,064 reports observed by day 180 and the
+same 400,000 people across the 40 saved random, single-dose simulations.
+The 692 eventual reports after day 180 are held out from estimated
+fitting. Fixed clinical inputs are symptom probability .8, symptomatic
+reporting probability .9 and floor-Gamma(10,.5) incubation plus a
+Poisson(2) reporting delay truncated to 0:6 (mean total 6.475831 days).
+These are known simulation assumptions, not estimated from recovered
+individual dates. Estimated Stan inputs contain no individual infection
+truth or future reports. Known initial seed IDs are exogenous initial
+conditions as in entry 20. Clinical-parameter uncertainty remains open.
+
+Prepare four arms on each dataset: `estimated_corrected`,
+`estimated_complete`, `true_corrected` and `true_complete` (160 new fits).
+All use the same seed-augmented reporting FoI, weekly calendar model,
+daily VE random walk, priors and original VE target weights. The
+complete-window control assumes eventual selected reports occur inside
+the observation window; missing/asymptomatic infections still exist.
+It uses a normalized within-window delay law. The corrected likelihood
+weights infection mass by the probability of reporting before day 180.
+
+**Why new true-date controls?** The cohort likelihood also represents
+survival, missing infections, vaccination's susceptibility reset and
+the final symptomatic onset supplying a report. A later asymptomatic
+reinfection must not erase the earlier symptomatic onset. Thus the new
+observation model changes more than date labels. The matched new true
+controls isolate the date/window comparisons. The earlier `IR` and `II`
+true-date fits and original R7 analysis are 120 frozen references;
+changes from them cannot all be attributed to date estimation. The
+fixed report-based FoI matches `IR` most closely. Network heterogeneity,
+death and a potentially misspecified FoI remain limitations.
+
+**Checks completed.** Analytic versus simulator delay kernel, normalized
+case/noncase probabilities, two-episode/last-symptomatic accounting,
+zero-delay estimated/known-date identity, no future-report leakage,
+all 160 frozen inputs/cohort sizes/target weights, and original file
+hashes passed. Separate accumulation of episode hazards fixes numerical
+cancellation exposed in an interrupted warm-up test; that test supplies
+no results. The exported bundle starts outside the checkout; mock Slurm
+submission checks the compile, array and report dependencies. No cluster
+jobs have been submitted. Raw attempts, retry rules, hashes and software
+versions are retained; diagnostic thresholds match entry 20.
+
+**Completed local pilot.** Both corrected fits on `waning_2026_random`
+passed at four chains × (1,000 warm-up + 1,000 retained iterations), on
+their first attempts. Maximum R-hat is 1.00649, minimum bulk/tail ESS
+1,220/1,357 and minimum E-BFMI .848, with zero retained divergences/depth
+hits. Elapsed times were 845/894 seconds running concurrently.
+Days-8–14 VE is 56.2% (90% interval 43.0–67.2) with estimated dates and
+57.3% (44.1–68.0) with the new true-date control, against truth 62.6%
+and the earlier II benchmark 48.6%. First-week errors are +13.6 versus
++1.6 points. Day-15-onward medians are both 47.8% (truth 45.7%); late
+medians are 31.3%/29.7% (truth 25.3%). These one-seed comparisons do not
+establish repeated bias, coverage, or the effect of window correction.
+
+Infection-date MAE is 1.66 days over 1,870 reports, with 95.3% containment
+by 90% discrete date intervals. For 69 reports within 14 days of
+vaccination, MAE is 1.55 days and containment 95.7%. Estimated future
+reports are 33.8 versus 23 held out; the new true-date control predicts
+35.1. These are posterior means; predictive calibration needs replicates.
+Using 400 instead of 200 reconstruction draws changes mean dates by a
+case-weighted average 0.00486 days (maximum 0.0390); primary VE summaries
+use all 4,000 draws. Independent R/Stan target densities agree within
+1e-5 up to a constant at ten retained states.
+
+**Current status.** **2/160 new fits completed; the full 40-simulation
+comparison is pending and has not been submitted.** All inputs and a
+roughly 26 MiB portable Slurm archive are ready. Complete-window controls
+and no-waning fits remain to run. Keep MF-08 **in progress**, retain the
+existing package defaults and keep first-week estimation unvalidated.
+Return the cluster summary archive to complete the paired interpretation
+and checklist update. Subsequently check uncertainty/misspecification in
+delays and reporting probability.
+
+**Files.** [Protocol and cluster instructions](../../dev/checks/results/2026-12-13_15_reporting_window/README.md),
+[runner](../../dev/checks/2026-12-13_15_reporting_window.R),
+[Stan model](../../dev/checks/models/ve_reporting_window.stan),
+[reporter](../../dev/checks/2026-12-13_15_reporting_window_report.R),
+[focused checks](../../dev/checks/2026-12-13_15_reporting_window_test.R),
+[pilot estimates](../../dev/checks/results/2026-12-13_15_reporting_window/pilot-estimates.csv),
+[pilot diagnostics](../../dev/checks/results/2026-12-13_15_reporting_window/pilot-diagnostics.csv),
+[infection-date validation](../../dev/checks/results/2026-12-13_15_reporting_window/pilot-date_scores.csv),
+[exporter](../../dev/checks/2026-12-13_15_reporting_window_export.R),
+[Slurm setup](../../dev/checks/slurm/mf08-reporting-window/README.md), and
+[prepared archive](../../dev/results/2026-12-13_15_reporting_window/mf08-reporting-window-bundle.tar.gz).
 
 ---
 

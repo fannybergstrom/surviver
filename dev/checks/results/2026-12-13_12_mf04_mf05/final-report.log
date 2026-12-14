@@ -1,0 +1,10 @@
+  planned completed reliable unreliable remaining
+1     240       240      240          0         0
+FULL COMPARISON: 240 fits, 240 reliable. Saved /Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_12_mf04_mf05/bundle/report
+PASS 240 unique jobs, 40 original simulations and all 120 censoring/common-support audits
+PASS seven-day inputs match all 40 saved MF-06 random-simulation reference audits
+PASS censoring uses observed reports by study end and excludes same-day vaccination/reports
+PASS compact constant/weekly likelihoods against full cells: 240 checks; max absolute error 1.091394e-10 
+PASS posterior draw weighting, intervals and exclusion of unsupported early periods
+PASS bundle relocation and altered-input rejection
+PASS full report: 240 fits, 20 seeds per comparison, unsupported periods excluded, identical common-support targets

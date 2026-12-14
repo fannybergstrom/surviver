@@ -1,0 +1,9 @@
+{
+  "time_utc": "2026-12-07 18:13:40 UTC",
+  "change": "stanc --O1 optimisation only; data, priors, sampler settings, Stan source and target unchanged",
+  "model_md5": "439f514eaf05dbf5c459b49915d14cbd",
+  "previous_binary_md5": "77cf003b0389ba74591bc538a2796dac",
+  "optimized_binary_md5": "43cad580925ddcbb22ab66cc59307dbd",
+  "completed_before_switch": ["waning_2026_oldest_first/HERMES/summary.rds", "waning_2026_oldest_first/no_FoI/summary.rds", "waning_2026_oldest_first/POLYMOD/summary.rds", "waning_2026_random/HERMES/summary.rds", "waning_2026_random/no_FoI/summary.rds", "waning_2026_random/POLYMOD/summary.rds", "waning_3026_oldest_first/HERMES/summary.rds", "waning_3026_oldest_first/no_FoI/summary.rds", "waning_3026_oldest_first/POLYMOD/summary.rds", "waning_3026_random/HERMES/summary.rds", "waning_3026_random/no_FoI/summary.rds", "waning_3026_random/POLYMOD/summary.rds", "waning_4026_oldest_first/HERMES/summary.rds", "waning_4026_oldest_first/no_FoI/summary.rds", "waning_4026_oldest_first/POLYMOD/summary.rds", "waning_4026_random/HERMES/summary.rds", "waning_4026_random/no_FoI/summary.rds", "waning_4026_random/POLYMOD/summary.rds", "waning_5026_oldest_first/HERMES/summary.rds", "waning_5026_oldest_first/no_FoI/summary.rds", "waning_5026_oldest_first/POLYMOD/summary.rds", "waning_5026_random/HERMES/summary.rds", "waning_5026_random/no_FoI/summary.rds"],
+  "benchmark": "same model, seed, chains and first-attempt settings; 30.3 seconds, max Rhat 1.00702, min ESS bulk 413.6, no divergences/depth hits"
+}

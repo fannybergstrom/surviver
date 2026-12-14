@@ -1,0 +1,13 @@
+"scenario","policy","model","n_common","poisson_mean_error","bayesian_mean_error"
+"no_waning","oldest_first","HERMES",17,-0.125691854616375,-0.108195131960727
+"no_waning","oldest_first","POLYMOD",17,-0.133959524618132,-0.11929842310013
+"no_waning","oldest_first","no_FoI",17,-0.140325116851321,-0.0959738884998146
+"no_waning","random","HERMES",14,-0.0240123038821118,-0.0325930585414623
+"no_waning","random","POLYMOD",14,-0.0240742654824486,-0.0334450356551869
+"no_waning","random","no_FoI",14,-0.0231603154814491,-0.0209684473477126
+"waning","oldest_first","HERMES",18,-0.218716755191104,-0.177963551068558
+"waning","oldest_first","POLYMOD",18,-0.142523627446175,-0.10572253233218
+"waning","oldest_first","no_FoI",18,-0.40615840270471,-0.253099202116865
+"waning","random","HERMES",19,-0.0979434086205685,-0.099578894029761
+"waning","random","POLYMOD",19,-0.0982041588963826,-0.0998088269509686
+"waning","random","no_FoI",19,-0.096373022653544,-0.066264997829962

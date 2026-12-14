@@ -1,0 +1,83 @@
+diff --git a/lib/ibm_core.R b/lib/ibm_core.R
+index 7abbcaa..38ab165 100644
+--- a/lib/ibm_core.R
++++ b/lib/ibm_core.R
+@@ -39,6 +39,23 @@ source('lib/ibm_delay_parameters.R')
+ # INTERNAL HELPERS ----
+ # ------------------------------------------------------------------------ -
+ 
++# Select a vaccination round without changing the legacy random RNG stream
++# when priority is NULL. Explicit policies share a random permutation, and
++# oldest_first uses a stable age sort so ties are broken at random.
++select_vaccination_ids <- function(pop_data, eligible, size, priority = NULL) {
++  size <- as.integer(size)
++  if (length(size) != 1L || is.na(size) || size < 0L || size > length(eligible))
++    stop("Invalid vaccination sample size")
++  if (is.null(priority)) return(sample(eligible, size))
++  priority <- match.arg(priority, c("random", "oldest_first"))
++  if (!size) return(integer())
++  shuffled <- eligible[sample.int(length(eligible))]
++  if (priority == "oldest_first") {
++    shuffled <- shuffled[order(-pop_data$age[shuffled], method = "radix")]
++  }
++  shuffled[seq_len(size)]
++}
++
+ #' Compute transmission probabilities
+ #'
+ #' Internal helper to compute per-contact transmission probabilities for
+@@ -424,9 +441,13 @@ rerun_ibm <- function(pop_data, prev_log_health_matrix, params, intervention,
+   # vaccination among those still alive and not yet vaccinated before
+   # coverage expressed in terms of total population
+   is_eligible <- which(pop_data$health != states$V & pop_data$health != states$D)
++  if (isTRUE(params$single_dose)) {
++    is_eligible <- is_eligible[is.na(pop_data$time_of_vaccination[is_eligible])]
++  }
+   if (length(is_eligible) > round(length(is_eligible) * params$vaccine_coverage, 0)){
+-    id_vaccinated <- sample(is_eligible,
+-                            round(length(is_eligible) * params$vaccine_coverage, 0))
++    id_vaccinated <- select_vaccination_ids(pop_data, is_eligible,
++                         round(length(is_eligible) * params$vaccine_coverage, 0),
++                         priority = params$vaccine_priority)
+     pop_data$health[id_vaccinated] <- states$V
+     pop_data$time_of_vaccination[id_vaccinated] <- nprev_days
+   } else {
+@@ -596,4 +617,4 @@ rerun_ibm <- function(pop_data, prev_log_health_matrix, params, intervention,
+           file = file.path(params$output_dir, paste0("pop_data_intervention", intervention,".rds")))
+   
+   return(list(log_health = log_health, params = params))
+-}
+\ No newline at end of file
++}
+diff --git a/lib/ibm_waning_scenario.R b/lib/ibm_waning_scenario.R
+index 57f0e75..b1d5801 100644
+--- a/lib/ibm_waning_scenario.R
++++ b/lib/ibm_waning_scenario.R
+@@ -60,7 +60,15 @@ simulate_waning_scenario <- function(ve_floor              = 0.1,
+                                      chunk_coverage        = 0.03,
+                                      rng_seed              = 2026,
+                                      output_dir            = tempfile("ibm_waning_"),
+-                                     verbose               = FALSE) {
++                                     verbose               = FALSE,
++                                     vaccine_priority      = NULL,
++                                     single_dose           = FALSE) {
++
++  if (!is.null(vaccine_priority)) {
++    vaccine_priority <- match.arg(vaccine_priority, c("random", "oldest_first"))
++  }
++  if (!is.logical(single_dose) || length(single_dose) != 1L || is.na(single_dose))
++    stop("single_dose must be TRUE or FALSE")
+ 
+   # ---- PHASE 1: INITIAL SPREAD (NO VACCINATION) ----
+   params <- get_default_parameters()
+@@ -89,6 +97,10 @@ simulate_waning_scenario <- function(ve_floor              = 0.1,
+   params$ve_ramp_days           <- ve_ramp_days
+   params$ve_half_life           <- ve_half_life
+   params$ve_floor               <- ve_floor
++  # Omit default fields to preserve the earlier scenario and RNG behaviour.
++  # MF-06 sets both fields explicitly for matched single-dose campaigns.
++  if (!is.null(vaccine_priority)) params$vaccine_priority <- vaccine_priority
++  if (single_dose) params$single_dose <- TRUE
+ 
+   if (verbose) print_model_parameters(params)
+ 

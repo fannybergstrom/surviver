@@ -1,0 +1,6 @@
+Prepared 160 new fits; 240 reference fits will be reused with verified hashes.
+PASS all 40 exact replays, 160 jobs and 200 rule-classification audits
+PASS reinfection/onset attribution, vaccination-day boundary, future reports and already-ended follow-up
+PASS event observers consume no random draws
+PASS both oracle likelihoods against full cells: 160 checks; max difference 8.913048e-11 
+PASS fixed common reference weights/truth and case/person-time removal for all 80 oracle inputs

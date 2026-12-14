@@ -1,0 +1,6 @@
+PASS 80 datasets, 240 reliable fits, 268 attempt records, and 20 seeds in every model/setting/band
+PASS matched person-time, events and truth across all model arms; all 22 zero-case dataset/bands retained
+PASS all posterior late summaries average draws before forming intervals; maximum relative identity error 1.525193e-15 
+PASS sparse-seed example has identical observations/model inputs with different late truths
+PASS simulation/model/source hashes preserved; packaged reference fits unchanged
+PASS final report is complete and correctly labelled

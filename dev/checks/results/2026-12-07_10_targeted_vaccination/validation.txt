@@ -1,0 +1,5 @@
+PASS exact-mean recovery, zero-event boundary handling, and identical SEs under separable offsets
+PASS all 80 dataset / 240 fit / 1,280 round counts and statuses
+PASS seed-2026 reruns exactly match pilot data and all fitted estimates for both policies
+PASS practical-overlap interval counts agree with independent expanded-person-day aggregation for both policies
+PASS manifest matches completed run and current analysis source

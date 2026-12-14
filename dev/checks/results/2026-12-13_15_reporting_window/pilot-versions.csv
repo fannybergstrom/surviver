@@ -1,0 +1,3 @@
+"job","dataset","arm","fit_seed","R","platform","cmdstan","cmdstanr","posterior"
+1,"waning_2026_random","estimated_corrected",1500101,"R version 4.5.2 (2025-10-31)","aarch64-apple-darwin20","2.37.0","0.9.0","1.7.0"
+3,"waning_2026_random","true_corrected",1500103,"R version 4.5.2 (2025-10-31)","aarch64-apple-darwin20","2.37.0","0.9.0","1.7.0"

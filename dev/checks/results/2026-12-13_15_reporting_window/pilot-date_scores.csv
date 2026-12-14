@@ -1,0 +1,2 @@
+"dataset","scenario","seed","arm","reliable","n_cases","mean_error_days","mae_days","rmse_days","coverage90","mean_interval_days","parameter_draws","post_vax_brier","post_vax_probability_error","n_reports_within14d_after_vax","early_mae_days","early_coverage90","early_post_vax_brier"
+"waning_2026_random","waning",2026,"estimated_corrected",TRUE,1870,-0.0232596937233149,1.65773807690384,2.06095780485851,0.952941176470588,6.96791443850267,200,0.00388521418186423,-0.0015254086547112,69,1.54787789107272,0.956521739130435,0.105294894506854

@@ -1,0 +1,11 @@
+{
+  "R": "R version 4.5.2 (2025-10-31)",
+  "platform": "aarch64-apple-darwin20",
+  "cmdstan": "2.37.0",
+  "cmdstanr": "0.9.0",
+  "model_md5": "31d99a66ad08ae4d2c9de4cbfe8d5128",
+  "exe": "/Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_12_mf04_mf05/bundle/compiled/ve_mf04_mf05",
+  "exe_md5": "3512f4b8261d4c1bf89dc36f5305823b",
+  "os": "Darwin",
+  "stanc_options": "O1"
+}

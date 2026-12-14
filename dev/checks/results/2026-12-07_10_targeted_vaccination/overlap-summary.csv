@@ -1,0 +1,5 @@
+"scenario","policy","n","mean_practical_overlap","mean_time_in_over95pct_vax_strata"
+"no_waning","oldest_first",20,0.356599580414871,0.643204643865025
+"no_waning","random",20,0.996711191835153,0
+"waning","oldest_first",20,0.360046810782144,0.639768243864705
+"waning","random",20,0.996627239110691,0

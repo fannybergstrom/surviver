@@ -1,0 +1,8 @@
+PASS 127 local documentation links
+PASS complete oracle-date report: 160 new and 120 saved fits, all reliable
+PASS reporter source hash
+PASS MF-08 in-progress status and unique notebook entry20
+PASS notebook knit
+PASS original simulation, history, scientific-input and packaged-reference hashes
+PASS all figures visually inspected, including panel letters
+PASS git diff --check

@@ -1,0 +1,3 @@
+PASS mocked Slurm compile/array/report dependencies, array concurrency, site flags and paths containing spaces
+PASS invalid concurrency is rejected before submission
+No real cluster jobs were submitted.

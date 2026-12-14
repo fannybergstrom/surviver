@@ -1,0 +1,9 @@
+  planned completed reliable unreliable remaining
+1     160       160      160          0         0
+FULL COMPARISON: 280 fits, 280 reliable. Saved /Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_14_infection_dates/report
+PASS all 40 matched-case and fixed-target audits; FoI changes preserve endpoint risk sets
+PASS endpoint retiming, event-day vaccination, follow-up, excluded future reports and invalid-origin rejection
+PASS identical seed-source window with no extra outcome cases
+PASS four-arm likelihood checks against full cells: 160 checks; max difference 9.276846e-11 
+PASS full report: 280 fits, fixed targets, 20 paired seeds and excluded unsupported seven-day band
+PASS all matched-case infection/report dates, reclassifications and follow-up differences in the exported table

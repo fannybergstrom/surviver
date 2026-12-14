@@ -1,0 +1,44 @@
+{
+  "run_date": "2026-12-07",
+  "stage": "MF-06 initial Poisson screen",
+  "seeds": [2026, 3026, 4026, 5026, 6026, 7026, 8026, 9026, 10026, 11026, 12026, 13026, 14026, 15026, 16026, 17026, 18026, 19026, 20026, 21026],
+  "seed_spacing": 1000,
+  "policies": ["random", "oldest_first"],
+  "scenarios": ["waning", "no_waning"],
+  "completed_datasets": 80,
+  "models_per_dataset": 3,
+  "attempted_model_fits": 240,
+  "band_status_counts": {
+    "ok": 1614,
+    "zero_events": 66
+  },
+  "hermes_base_commit": "8b1186484f357f00cddd9350867ee5aa237fcbe0",
+  "hermes_local_commit": "e6c7608b04858d9670711c1a218a777813a68069",
+  "patch_md5": "c947b3171f22de928110e93fae0c5d77",
+  "hermes_source_md5": {
+    "ibm_core.R": "ad9b315e569a939cee81bebb783a38ba",
+    "ibm_waning_scenario.R": "ebfbb1b8c9436c996a9d0daac9fa084e"
+  },
+  "package_source_md5": {
+    "R/contact_hermes.R": "2e631868cf5a811abd2b28fff3ffb1a5",
+    "R/data.R": "420a40d30d1ba94f85657aaf63a7101a",
+    "R/foi.R": "38ebee6efe97be2ee8f6ce55df3b7132",
+    "R/prepare.R": "9a026e61ab4f983dbd712e0145bf22d8",
+    "R/stan.R": "51c1944a895c034ac21eedcc80049350",
+    "R/surviver-package.R": "a9a1b66e259e1d1c7f2637295c78f65b",
+    "data/polymod_nl.rda": "8fac9fc1355702f3b76abd1946baf86c",
+    "data/ve_sim_no_waning.rda": "fabe6274bdf655d5f05e5205f02ee374",
+    "data/ve_sim_waning.rda": "3341c77e7c92fbf15cb1dbf1a2d8958d"
+  },
+  "analysis_md5": "c7d2c974e6339bb010e0b89d00891070",
+  "helper_md5": {
+    "dev/checks/2026-12-07_10_targeted_vaccination_report.R": "014819810c257b09282bca12d89abf89",
+    "dev/checks/2026-12-07_10_targeted_vaccination_overlap.R": "d908c0b123d920a311805ba6081c8b8b",
+    "dev/checks/2026-12-07_10_targeted_vaccination_test.R": "024883adda056854c905a78627e3b14f"
+  },
+  "bands": ["8-13", "14-29", "30-44", "45-59", "60-89", "90-119", "120+"],
+  "censoring_days": 7,
+  "interval_level": 0.9,
+  "reference": "vaccinated-person-day-weighted true VE within band",
+  "status": "Initial replicated screen; Bayesian confirmation and further scenarios pending"
+}

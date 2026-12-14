@@ -1,0 +1,38 @@
+mf15-test.log
+PASS: exact delay kernel, two-episode probabilities, normalized windows, zero-delay identity, and no future-date leakage.
+PASS: all 160 frozen inputs, fixed targets, 40 matched cohorts, original file hashes, and estimated JSON truth boundary.
+PASS: independent R and Stan target densities agree up to a constant; range 9.881958e-06 
+PASS re-run report hashes exclude their own manifest.
+
+mf15-dates-test.log
+PASS posterior-date support, probability bounds and event totals; 20-draw functional check only.
+
+mf15-portability.log
+Warning message:
+The ESS has been capped to avoid unstable estimates. 
+PASS posterior summarization and date reconstruction outside the project.
+
+mf15-date-sensitivity.log
+             dataset                 arm draws_old draws_new
+1 waning_2026_random estimated_corrected       200       400
+  max_date_change_days case_weighted_mean_absolute_change_days
+1           0.03900202                             0.004860877
+  max_event_bin_change future_report_change
+1           0.06634593            0.5535167
+
+mf15-report.log
+Report saved to /Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_15_reporting_window/bundle/report 
+  planned completed reliable unreliable remaining
+1     160         2        2          0       158
+
+mf15-export.log
+/Users/fannybergstrom/Documents/GitHub/surviver/dev/results/2026-12-13_15_reporting_window/mf08-reporting-window-bundle.tar.gz 
+ 25.8 MiB
+
+
+Standalone reporting job and return archive check
+Report saved to /private/tmp/mf15-portability-final/mf08-reporting-window-bundle/report 
+  planned completed reliable unreliable remaining
+1     160         2        2          0       158
+Return /private/tmp/mf15-portability-final/mf08-reporting-window-bundle/mf08-reporting-window-return.tar.gz for interpretation and checklist updates.
+PASS: all seven CSV result tables reproduce byte-for-byte outside the checkout.

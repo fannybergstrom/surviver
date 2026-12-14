@@ -1,0 +1,221 @@
+Completed fits: 240 ; reliable: 240 
+
+Final numerical diagnostics
+    max_rhat      min_ess_bulk     min_ess_tail     divergences
+ Min.   :1.002   Min.   : 442.0   Min.   : 582.5   Min.   :0   
+ 1st Qu.:1.005   1st Qu.: 783.2   1st Qu.:1228.2   1st Qu.:0   
+ Median :1.006   Median : 944.1   Median :1498.1   Median :0   
+ Mean   :1.006   Mean   :1010.1   Mean   :1516.6   Mean   :0   
+ 3rd Qu.:1.007   3rd Qu.:1218.1   3rd Qu.:1826.6   3rd Qu.:0   
+ Max.   :1.010   Max.   :2235.7   Max.   :3142.4   Max.   :0   
+ max_treedepth_hits   min_ebfmi     
+ Min.   :0          Min.   :0.6540  
+ 1st Qu.:0          1st Qu.:0.7878  
+ Median :0          Median :0.8260  
+ Mean   :0          Mean   :0.8276  
+ 3rd Qu.:0          3rd Qu.:0.8695  
+ Max.   :0          Max.   :0.9841  
+
+Late estimates: all reliable seeds
+  scenario       policy   model band n_planned n_available n_valid
+ no_waning oldest_first  HERMES  90+        20          20      20
+ no_waning oldest_first POLYMOD  90+        20          20      20
+ no_waning oldest_first  no_FoI  90+        20          20      20
+ no_waning       random  HERMES  90+        20          20      20
+ no_waning       random POLYMOD  90+        20          20      20
+ no_waning       random  no_FoI  90+        20          20      20
+    waning oldest_first  HERMES  90+        20          20      20
+    waning oldest_first POLYMOD  90+        20          20      20
+    waning oldest_first  no_FoI  90+        20          20      20
+    waning       random  HERMES  90+        20          20      20
+    waning       random POLYMOD  90+        20          20      20
+    waning       random  no_FoI  90+        20          20      20
+ n_zero_events n_positive_both_late        bias  bias_mcse       rmse
+             0                   17 -0.08549036 0.02867110 0.15141732
+             0                   17 -0.09601819 0.02685424 0.15139798
+             0                   17 -0.07510760 0.03063182 0.15319598
+             1                   14 -0.03143811 0.01452182 0.07067628
+             1                   14 -0.03123434 0.01457885 0.07080888
+             1                   14 -0.01267972 0.01400014 0.06232857
+             0                   18 -0.18167174 0.05490912 0.30048268
+             0                   18 -0.11068668 0.04509245 0.22557658
+             0                   18 -0.25600176 0.06683340 0.38781990
+             1                   19 -0.07201241 0.04122623 0.19359295
+             1                   19 -0.07359710 0.03975561 0.18827161
+             1                   19 -0.03419953 0.04317020 0.19125708
+        mae coverage90 median_width mean_width median_posterior_sd_loghr
+ 0.10312723       0.80    0.3471694  0.4391058                 0.4128013
+ 0.10748181       0.70    0.3573919  0.4504776                 0.4165761
+ 0.09958495       0.85    0.3467366  0.4190515                 0.4152194
+ 0.05526265       0.85    0.2323896  2.4730642                 0.3285433
+ 0.05558036       0.85    0.2290189  2.6147290                 0.3352566
+ 0.04769021       0.85    0.2150269  0.3240261                 0.3325403
+ 0.25493866       0.85    0.9363888  0.9032370                 0.2710983
+ 0.19159135       0.90    0.8514024  0.8065662                 0.2697584
+ 0.32553669       0.65    0.9690133  0.9797626                 0.2666647
+ 0.14138567       0.80    0.3835684  2.1877570                 0.1468304
+ 0.13934674       0.80    0.3818904  3.2257928                 0.1446988
+ 0.13399107       0.90    0.3639358  0.4918637                 0.1457188
+ median_mcse    max_mcse median_events min_events coverage_wilson_lower
+ 0.002027183 0.011223666           7.5          1             0.5839826
+ 0.002017127 0.009037154           7.5          1             0.4810272
+ 0.001852184 0.007788013           7.5          1             0.6395811
+ 0.001457781 0.010515279           8.5          0             0.6395811
+ 0.001470568 0.008036569           8.5          0             0.6395811
+ 0.001357894 0.004901468           8.5          0             0.6395811
+ 0.005107167 0.009193589          27.5         10             0.6395811
+ 0.004879590 0.008447845          27.5         10             0.6989664
+ 0.005626746 0.012518919          27.5         10             0.4328543
+ 0.002296304 0.006058775          54.0          0             0.5839826
+ 0.002105957 0.010098599          54.0          0             0.5839826
+ 0.002161239 0.006616233          54.0          0             0.6989664
+ coverage_wilson_upper
+             0.9193423
+             0.8545228
+             0.9476313
+             0.9476313
+             0.9476313
+             0.9476313
+             0.9476313
+             0.9721335
+             0.8188082
+             0.9193423
+             0.9193423
+             0.9721335
+
+Late paired contrasts: all reliable seeds
+  scenario       policy   model band n_paired mean_error_change
+ no_waning oldest_first  HERMES  90+       20       -0.01038277
+ no_waning oldest_first POLYMOD  90+       20       -0.02091060
+ no_waning       random  HERMES  90+       20       -0.01875840
+ no_waning       random POLYMOD  90+       20       -0.01855462
+    waning oldest_first  HERMES  90+       20        0.07433001
+    waning oldest_first POLYMOD  90+       20        0.14531508
+    waning       random  HERMES  90+       20       -0.03781287
+    waning       random POLYMOD  90+       20       -0.03939757
+ error_change_mcse mean_absolute_error_change absolute_error_change_mcse
+       0.003900486                0.003542283                0.004488646
+       0.006873572                0.007896868                0.007688660
+       0.005347958                0.007572431                0.005002440
+       0.005115213                0.007890143                0.004747447
+       0.018532515               -0.070598029                0.019183239
+       0.032258788               -0.133945335                0.033894165
+       0.005289034                0.007394593                0.009752862
+       0.006445010                0.005355667                0.010682623
+ coverage_change median_width_ratio geometric_width_ratio width_logratio_mcse
+           -0.05          1.0519396             1.0599160          0.01597913
+           -0.15          1.0776588             1.1085917          0.02412643
+            0.00          1.0661174             1.2722773          0.15611645
+            0.00          1.0857546             1.2843524          0.15853340
+            0.20          0.9495826             0.9456159          0.02179935
+            0.25          0.8768243             0.8594817          0.03788636
+           -0.10          1.0409871             1.1926496          0.14528499
+           -0.10          1.0314629             1.2176815          0.16846240
+ median_loghr_sd_ratio geometric_loghr_sd_ratio loghr_sd_logratio_mcse
+             1.0004194                1.0063592            0.005762227
+             1.0004460                1.0006510            0.006060448
+             1.0089143                1.0244194            0.014064294
+             1.0037882                1.0249138            0.012184596
+             1.0093753                1.0021376            0.007002573
+             0.9864602                0.9876178            0.008500583
+             0.9945391                1.0023806            0.009662296
+             0.9941782                1.0026598            0.012725217
+
+Extra FoI benefit under oldest-first versus random (negative absolute-error difference favours targeting)
+  scenario   model band n_seed_pairs absolute_error_benefit_difference
+ no_waning  HERMES  90+           20                     -4.030148e-03
+ no_waning POLYMOD  90+           20                      6.724410e-06
+    waning  HERMES  90+           20                     -7.799262e-02
+    waning POLYMOD  90+           20                     -1.393010e-01
+ absolute_error_benefit_difference_mcse relative_precision_ratio
+                            0.007166225                0.9823703
+                            0.009331364                0.9763270
+                            0.021201001                0.9997575
+                            0.035072346                0.9849979
+ precision_logratio_mcse coverage_gain_difference coverage_gain_difference_mcse
+              0.01363201                    -0.05                    0.08810878
+              0.01334835                    -0.15                    0.10942433
+              0.01194666                     0.30                    0.12773327
+              0.01575640                     0.35                    0.13128915
+
+Late estimates: both late bands have cases
+  scenario       policy   model band n_planned n_available n_valid
+ no_waning oldest_first  HERMES  90+        20          17      17
+ no_waning oldest_first POLYMOD  90+        20          17      17
+ no_waning oldest_first  no_FoI  90+        20          17      17
+ no_waning       random  HERMES  90+        20          14      14
+ no_waning       random POLYMOD  90+        20          14      14
+ no_waning       random  no_FoI  90+        20          14      14
+    waning oldest_first  HERMES  90+        20          18      18
+    waning oldest_first POLYMOD  90+        20          18      18
+    waning oldest_first  no_FoI  90+        20          18      18
+    waning       random  HERMES  90+        20          19      19
+    waning       random POLYMOD  90+        20          19      19
+    waning       random  no_FoI  90+        20          19      19
+ n_zero_events n_positive_both_late        bias  bias_mcse       rmse
+             0                   17 -0.10819513 0.03048241 0.16301235
+             0                   17 -0.11929842 0.02784550 0.16321172
+             0                   17 -0.09597389 0.03355005 0.16498690
+             0                   14 -0.03259306 0.01685984 0.06897546
+             0                   14 -0.03344504 0.01704158 0.06995692
+             0                   14 -0.02096845 0.01663949 0.06355328
+             0                   18 -0.17796355 0.05982602 0.30416544
+             0                   18 -0.10572253 0.04928023 0.22904685
+             0                   18 -0.25309920 0.07284374 0.39276556
+             0                   19 -0.09957889 0.03231256 0.16943960
+             0                   19 -0.09980883 0.03150757 0.16682591
+             0                   19 -0.06626500 0.03046806 0.14526011
+        mae coverage90 median_width mean_width median_posterior_sd_loghr
+ 0.11370792  0.7647059    0.3645011  0.4597896                 0.3959974
+ 0.12011335  0.6470588    0.3588035  0.4696707                 0.3857549
+ 0.10954675  0.8235294    0.3508555  0.4368492                 0.3962235
+ 0.05075330  0.7857143    0.2132376  0.2236929                 0.2961985
+ 0.05188512  0.7857143    0.2117389  0.2257203                 0.2950048
+ 0.04756396  0.8571429    0.2024842  0.2112385                 0.2995021
+ 0.25937123  0.8333333    0.8985372  0.8802857                 0.2674971
+ 0.19561662  0.8888889    0.8032090  0.7831496                 0.2657968
+ 0.33036024  0.6111111    0.9341405  0.9553406                 0.2614966
+ 0.12505066  0.7894737    0.3817048  0.4295243                 0.1431606
+ 0.12434259  0.7894737    0.3726532  0.4272388                 0.1432197
+ 0.11077775  0.8947368    0.3621795  0.4182175                 0.1435663
+ median_mcse    max_mcse median_events min_events coverage_wilson_lower
+ 0.002197272 0.011223666           8.0          2             0.5273820
+ 0.002027373 0.009037154           8.0          2             0.4130036
+ 0.001852007 0.007788013           8.0          2             0.5897054
+ 0.001376278 0.001608516          11.5          6             0.5241077
+ 0.001381514 0.001681788          11.5          6             0.5241077
+ 0.001268285 0.002000219          11.5          6             0.6005862
+ 0.004904154 0.009193589          28.5         10             0.6077796
+ 0.004717934 0.008447845          28.5         10             0.6720023
+ 0.005362599 0.012518919          28.5         10             0.3861904
+ 0.002284916 0.005827397          56.0         23             0.5666572
+ 0.002092434 0.006475638          56.0         23             0.5666572
+ 0.002138392 0.006616233          56.0         23             0.6860592
+ coverage_wilson_upper
+             0.9044496
+             0.8269028
+             0.9380887
+             0.9242861
+             0.9242861
+             0.9599061
+             0.9416342
+             0.9689805
+             0.7969475
+             0.9149232
+             0.9149232
+             0.9706414
+
+Original screen versus Bayesian fits, common estimable seeds
+  scenario       policy   model n_common poisson_mean_error bayesian_mean_error
+ no_waning oldest_first  HERMES       17        -0.12569185         -0.10819513
+ no_waning oldest_first POLYMOD       17        -0.13395952         -0.11929842
+ no_waning oldest_first  no_FoI       17        -0.14032512         -0.09597389
+ no_waning       random  HERMES       14        -0.02401230         -0.03259306
+ no_waning       random POLYMOD       14        -0.02407427         -0.03344504
+ no_waning       random  no_FoI       14        -0.02316032         -0.02096845
+    waning oldest_first  HERMES       18        -0.21871676         -0.17796355
+    waning oldest_first POLYMOD       18        -0.14252363         -0.10572253
+    waning oldest_first  no_FoI       18        -0.40615840         -0.25309920
+    waning       random  HERMES       19        -0.09794341         -0.09957889
+    waning       random POLYMOD       19        -0.09820416         -0.09980883
+    waning       random  no_FoI       19        -0.09637302         -0.06626500
